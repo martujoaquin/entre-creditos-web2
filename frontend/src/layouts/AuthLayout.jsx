@@ -1,3 +1,3 @@
 import React from 'react';
 import { Link, Outlet } from 'react-router-dom';
-export default function AuthLayout() { return <main className="auth-shell"><Link className="auth-logo" to="/"><img src="/images/LogoCompletoPNG.png" alt="Entre Créditos" /></Link><section className="auth-card"><Outlet /></section></main>; }
+export default function AuthLayout() { return <main className="auth-shell"><div className="auth-layout-grid"><aside className="auth-brand-panel"><Link className="auth-logo" to="/"><img className="auth-logo-symbol" src="/images/LogoAzulPNG.png" alt="" aria-hidden="true" /><img className="auth-logo-wordmark" src="/images/LogoSoloTextoPNG.png" alt="Entre Créditos" /></Link><p className="auth-brand-slogan">La película inicia la conversación.<br /><em>La reseña es el verdadero producto.</em></p></aside><section className="auth-card"><Outlet /></section></div></main>; }
