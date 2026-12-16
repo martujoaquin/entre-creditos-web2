@@ -2,6 +2,10 @@ import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles/global.css';
+import './styles/club-navbar-fixes.css';
+import './styles/club-pages.css';
+import './styles/club-detail-visual-fixes.css';
+import './styles/public-auth.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

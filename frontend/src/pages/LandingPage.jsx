@@ -1,3 +1,8 @@
 import React from 'react';
-import { Link } from 'react-router-dom'; import HowItWorks from '../components/HowItWorks'; import LatestReviews from '../components/LatestReviews'; import FinalCta from '../components/FinalCta'; import Footer from '../components/Footer';
-export default function LandingPage() { return <><main id="inicio"><section className="hero"><div className="hero-image" /><div className="hero-content"><p className="eyebrow">Club privado de cine</p><h1>Entre <em>Créditos</em></h1><p className="hero-slogan">Las mejores historias empiezan cuando termina la película.</p><Link className="button" to="/register">Conocé el club</Link></div></section><section className="manifesto"><p className="eyebrow">La película inicia la conversación</p><h2>La reseña es el verdadero producto.</h2><p>Entre Créditos es un espacio íntimo para mirar, escribir y compartir ideas sobre cine con personas elegidas.</p></section><HowItWorks /><LatestReviews /><FinalCta /></main><Footer /></>; }
+import Hero from '../components/Hero';
+import HowItWorks from '../components/HowItWorks';
+import LatestReviews from '../components/LatestReviews';
+import FinalCta from '../components/FinalCta';
+import Footer from '../components/Footer';
+
+export default function LandingPage() { return <><Hero /><HowItWorks /><div className="content-divider" /><LatestReviews /><div className="content-divider" /><FinalCta /><div className="content-divider" /><Footer /></>; }
