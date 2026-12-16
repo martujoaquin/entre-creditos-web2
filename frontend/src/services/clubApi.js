@@ -5,3 +5,8 @@ export function resolveImage(path) { if (!path) return DEFAULT_POSTER; if (/^htt
 export async function getMovies() { const { data } = await api.get('/peliculas'); return Array.isArray(data) ? data : []; }
 export async function getGenres() { const { data } = await api.get('/generos'); return Array.isArray(data) ? data : []; }
 export async function getMovieReviews(id) { const { data } = await api.get(`/peliculas/${id}/resenas`); return data.resenas || []; }
+export async function getMyReviews() { const { data } = await api.get('/resenas/mias'); return data.resenas || []; }
+export async function getReview(id) { const { data } = await api.get(`/resenas/${id}`); return data.resena; }
+export async function createReview(values) { const { data } = await api.post('/resenas', values); return data.resena; }
+export async function updateReview(id, values) { const { data } = await api.patch(`/resenas/${id}`, values); return data.resena; }
+export async function deleteReview(id) { await api.delete(`/resenas/${id}`); }

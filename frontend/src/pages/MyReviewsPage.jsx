@@ -1,0 +1,30 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import ReviewCard from '../components/ReviewCard';
+import DeleteReviewDialog from '../components/DeleteReviewDialog';
+import { deleteReview, getMyReviews } from '../services/clubApi';
+
+export default function MyReviewsPage() {
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [deleteId, setDeleteId] = useState(null);
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try { setReviews(await getMyReviews()); }
+    catch (err) { setError(err.response?.data?.mensaje || 'No se pudieron cargar tus reseñas.'); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const remove = async (id) => {
+    await deleteReview(id);
+    setReviews((items) => items.filter((item) => item.id_resena !== id));
+  };
+  return <section className="my-reviews-page"><header className="my-reviews-page__header"><p className="section-eyebrow">Tu archivo personal</p><h1 className="section-title">Mis reseñas</h1></header>
+    {loading ? <p>Cargando tus reseñas...</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={load}>Reintentar</button></div> : !reviews.length ?
+      <div className="my-reviews-page__empty"><h2>Todavía no escribiste ninguna reseña</h2><p>Cuando publiques tu primera reseña aparecerá acá.</p><Link className="btn-primary" to="/club/peliculas">Explorar películas</Link></div> :
+      <div className="my-reviews-list">{reviews.map((review) => <article className="my-review" key={review.id_resena}><ReviewCard review={review} variant="my-reviews" isOwnReview onDelete={setDeleteId} /></article>)}
+      </div>}
+    {deleteId != null && <DeleteReviewDialog id={deleteId} onClose={() => setDeleteId(null)} onDeleted={remove} />}
+  </section>;
+}

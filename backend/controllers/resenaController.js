@@ -128,6 +128,21 @@ const obtenerResenasPorPelicula = async (req, res) => {
     }
 };
 
+const obtenerMisResenas = async (req, res) => {
+    if (!req.user) return res.status(401).json({ mensaje: 'Esta operación requiere autenticación' });
+    try {
+        const resenas = await Resena.findAll({
+            attributes: ['id_resena', 'id_usuario', 'id_pelicula', 'frase_destacada', 'contenido', 'puntuacion', 'fecha_creacion', 'fecha_modificacion'],
+            where: { id_usuario: req.user.id_usuario },
+            include: [{ model: Pelicula, as: 'pelicula', attributes: ['id_pelicula', 'titulo', 'director', 'anio', 'imagen'] }],
+            order: [['fecha_creacion', 'DESC'], ['id_resena', 'DESC']]
+        });
+        return res.json({ success: true, resenas });
+    } catch {
+        return res.status(500).json({ mensaje: 'No se pudieron cargar tus reseñas' });
+    }
+};
+
 const obtenerResenasAdmin = async (req, res) => {
     // En Etapa 6 esta ruta deberá protegerse con middleware de autorización administrativa.
     try {
@@ -260,6 +275,7 @@ const eliminarResena = async (req, res) => {
 };
 
 module.exports = {
+    obtenerMisResenas,
     obtenerResenasLanding,
     obtenerResenasPorPelicula,
     obtenerResenasAdmin,

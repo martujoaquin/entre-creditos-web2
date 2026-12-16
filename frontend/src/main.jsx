@@ -6,6 +6,7 @@ import './styles/club-navbar-fixes.css';
 import './styles/club-pages.css';
 import './styles/club-detail-visual-fixes.css';
 import './styles/public-auth.css';
+import './styles/review-pages.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
