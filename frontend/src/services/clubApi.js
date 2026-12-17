@@ -10,3 +10,6 @@ export async function getReview(id) { const { data } = await api.get(`/resenas/$
 export async function createReview(values) { const { data } = await api.post('/resenas', values); return data.resena; }
 export async function updateReview(id, values) { const { data } = await api.patch(`/resenas/${id}`, values); return data.resena; }
 export async function deleteReview(id) { await api.delete(`/resenas/${id}`); }
+export async function getShareUsers() { const { data } = await api.get('/usuarios/compartir'); return data.usuarios || []; }
+export async function shareReview(id, recipients) { const { data } = await api.post('/resenas-compartidas', { id_resena: id, destinatarios: recipients }); return data; }
+export async function getSharedReviews() { const { data } = await api.get('/resenas-compartidas'); return data.compartidas || []; }

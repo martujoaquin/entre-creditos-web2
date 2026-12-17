@@ -4,7 +4,7 @@ import { API_ORIGIN, DEFAULT_POSTER, resolveImage } from '../services/clubApi';
 
 const AVATAR_FALLBACK = `${API_ORIGIN}/uploads/avatars/default-avatar.png`;
 
-export default function ReviewCard({ review, variant = 'home', isOwnReview = false, onDelete }) {
+export default function ReviewCard({ review, variant = 'home', isOwnReview = false, onDelete, onShare }) {
   const [expanded, setExpanded] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const movie = review.movie || review.pelicula || {};
@@ -22,16 +22,19 @@ export default function ReviewCard({ review, variant = 'home', isOwnReview = fal
   const movieRoute = movieId ? `/club/peliculas/${movieId}` : null;
   const poster = <img src={resolveImage(movie.imageUrl || movie.imagen)} alt={`Póster de ${movie.title || movie.titulo || 'la película'}`} onError={(event) => { if (event.currentTarget.src !== DEFAULT_POSTER) event.currentTarget.src = DEFAULT_POSTER; }} />;
   return <article className={`review review--${variant} club-review-card club-review-card--${variant}${isOwnReview ? ' club-review-card--own' : ''}`}>
-    {!compact && variant !== 'my-reviews' && <div className="review-image">{variant === 'home' && movieRoute ? <Link className="review-image__button" to={movieRoute}>{poster}</Link> : <div className="review-image__button">{poster}</div>}</div>}
+    {!compact && variant !== 'my-reviews' && <div className="review-image">{(variant === 'home' || variant === 'general') && movieRoute ? <Link className="review-image__button" to={movieRoute}>{poster}</Link> : <div className="review-image__button">{poster}</div>}</div>}
     <div className="review-body">
       {compact && <div className="review-kicker"><span className="own-review-label">{isOwnReview ? 'MI RESEÑA' : 'RESEÑA DEL CLUB'}</span><span className="rating-badge" aria-label={`Puntuación: ${rating} sobre 5`}><span className="clapper-icon" aria-hidden="true" />{rating}/5</span></div>}
-      {variant === 'my-reviews' ? <><header className="my-reviews-header"><div><span className="section-eyebrow">Película</span><h3><Link to={`/club/peliculas/${review.id_pelicula}`}>{movie.title || movie.titulo}</Link></h3><p>{movie.director} · {movie.year || movie.anio}</p><time dateTime={dateValue}>{date}</time></div><span className="rating-badge" aria-label={`Puntuación: ${rating} sobre 5`}><span className="clapper-icon" aria-hidden="true" />{rating}/5</span></header><div className="movie-rule" /></> : !compact && <><header className="review-header"><h3 className="review-title">{variant === 'home' && movieRoute ? <Link to={movieRoute}>{movie.title || movie.titulo}</Link> : movie.title || movie.titulo || 'Reseña del Club'} <span>{movie.year || movie.anio || ''}</span></h3><p>Dirigida por {movie.director || ''}</p></header><div className="movie-rule" aria-hidden="true" /><div className="rating-badge rating-badge--general-content" aria-label={`Puntuación: ${rating} sobre 5`}><span className="clapper-icon" aria-hidden="true" />{rating}/5</div></>}
+      {variant === 'my-reviews' ? <><header className="my-reviews-header"><div><span className="section-eyebrow">Película</span><h3><Link to={`/club/peliculas/${review.id_pelicula}`}>{movie.title || movie.titulo}</Link></h3><p>{movie.director} · {movie.year || movie.anio}</p><time dateTime={dateValue}>{date}</time></div><span className="rating-badge" aria-label={`Puntuación: ${rating} sobre 5`}><span className="clapper-icon" aria-hidden="true" />{rating}/5</span></header><div className="movie-rule" /></> : !compact && <><header className="review-header"><h3 className="review-title">{(variant === 'home' || variant === 'general') && movieRoute ? <Link to={movieRoute}>{movie.title || movie.titulo}</Link> : movie.title || movie.titulo || 'Reseña del Club'} <span>{movie.year || movie.anio || ''}</span></h3><p>Dirigida por {movie.director || ''}</p></header><div className="movie-rule" aria-hidden="true" /><div className="rating-badge rating-badge--general-content" aria-label={`Puntuación: ${rating} sobre 5`}><span className="clapper-icon" aria-hidden="true" />{rating}/5</div></>}
       {compact && movie.title && <><header className="review-header"><h3 className="review-title">{movie.title}</h3><p>{movie.director ? `Dirigida por ${movie.director}` : ''}{movie.year ? ` · ${movie.year}` : ''}</p></header><div className="movie-rule" aria-hidden="true" /></>}
       {quote && <p className="review-quote">“{quote}”</p>}
       <p className={`fragment${expanded ? '' : ' fragment--collapsed'}`}>“{canExpand && !expanded ? `${content.slice(0, 260).trim()}…` : content}”</p>
       {canExpand && <div className="review-expand-slot"><button className="review-expand-button" type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? 'Mostrar menos' : 'Ver reseña completa'}</button></div>}
       {variant !== 'my-reviews' && <footer className="review-footer"><div className="review-author">{!avatarFailed ? <img src={resolveImage(avatar || AVATAR_FALLBACK)} alt={`Avatar de ${authorName}`} onError={(event) => { if (event.currentTarget.src !== AVATAR_FALLBACK) { event.currentTarget.src = AVATAR_FALLBACK; } else { setAvatarFailed(true); } }} /> : <span aria-hidden="true">{authorName.charAt(0).toUpperCase()}</span>}<p>{authorName}</p></div>{date && <time dateTime={dateValue}>{date}</time>}</footer>}
-      {isOwnReview && onDelete && <div className="review-actions"><Link to={`/club/resenas/editar/${review.id_resena}`}>Editar</Link><button type="button" onClick={() => onDelete(review.id_resena)}>Eliminar</button></div>}
+      {(isOwnReview && onDelete || onShare) && <div className="review-actions" aria-label="Acciones de reseña">
+        {isOwnReview && onDelete && <><Link to={`/club/resenas/editar/${review.id_resena}`}>Editar</Link><button type="button" onClick={() => onDelete(review.id_resena)}>Eliminar</button></>}
+        {onShare && <button type="button" onClick={() => onShare(review.id_resena ?? review.id)}>Compartir</button>}
+      </div>}
     </div>
   </article>;
 }

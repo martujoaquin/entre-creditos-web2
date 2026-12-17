@@ -14,6 +14,7 @@ import MoviesPage from './pages/MoviesPage';
 import MovieDetailPage from './pages/MovieDetailPage';
 import ReviewFormPage from './pages/ReviewFormPage';
 import MyReviewsPage from './pages/MyReviewsPage';
+import SharedReviewsPage from './pages/SharedReviewsPage';
 import Placeholder from './pages/Placeholder';
 
 function App() {
@@ -21,7 +22,7 @@ function App() {
   return <AuthProvider><BrowserRouter><Routes>
     <Route element={<LandingLayout />}><Route path="/" element={<LandingPage />} /></Route>
     <Route element={<PublicOnly />}><Route element={<AuthLayout />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /></Route></Route>
-    <Route element={<RequireAuth />}><Route path="/club" element={<ClubLayout />}><Route index element={<Navigate to="home" replace />} /><Route path="home" element={<ClubHomePage />} /><Route path="peliculas" element={<MoviesPage />} /><Route path="peliculas/:id" element={<MovieDetailPage />} /><Route path="resenas/nueva/:idPelicula" element={<ReviewFormPage />} /><Route path="resenas/editar/:idResena" element={<ReviewFormPage />} /><Route path="mis-resenas" element={<MyReviewsPage />} /><Route path="compartidas" element={page('Compartidas conmigo')} /><Route path="perfil" element={page('Perfil')} /></Route></Route>
+    <Route element={<RequireAuth />}><Route path="/club" element={<ClubLayout />}><Route index element={<Navigate to="home" replace />} /><Route path="home" element={<ClubHomePage />} /><Route path="peliculas" element={<MoviesPage />} /><Route path="peliculas/:id" element={<MovieDetailPage />} /><Route path="resenas/nueva/:idPelicula" element={<ReviewFormPage />} /><Route path="resenas/editar/:idResena" element={<ReviewFormPage />} /><Route path="mis-resenas" element={<MyReviewsPage />} /><Route path="compartidas" element={<SharedReviewsPage />} /><Route path="perfil" element={page('Perfil')} /></Route></Route>
     <Route element={<RequireAdmin />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Placeholder title="Administración" description="Elegí una sección administrativa para continuar." />} /><Route path="usuarios" element={page('Administrar usuarios')} /><Route path="peliculas" element={page('Administrar películas')} /><Route path="generos" element={page('Administrar géneros')} /><Route path="resenas" element={page('Administrar reseñas')} /></Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></BrowserRouter></AuthProvider>;
