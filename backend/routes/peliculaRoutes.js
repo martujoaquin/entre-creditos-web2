@@ -7,7 +7,12 @@ const multer = require('multer');
 
 const router = express.Router();
 
-router.get('/', authMiddleware, obtenerPeliculas);
+router.get('/', authMiddleware, (req, res, next) => {
+    if (req.query.incluir_inactivas === 'true') {
+        return adminMiddleware(req, res, next);
+    }
+    return next();
+}, obtenerPeliculas);
 const recibirImagen = (req, res, next) => upload.single('imagen')(req, res, (error) => {
     if (!error) return next();
     if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
