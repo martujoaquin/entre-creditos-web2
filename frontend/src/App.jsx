@@ -8,6 +8,7 @@ import ClubLayout from './layouts/ClubLayout';
 import AdminLayout from './layouts/AdminLayout';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminGenresPage from './pages/AdminGenresPage';
+import AdminMoviesPage from './pages/AdminMoviesPage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -26,7 +27,7 @@ function App() {
     <Route element={<LandingLayout />}><Route path="/" element={<LandingPage />} /></Route>
     <Route element={<PublicOnly />}><Route element={<AuthLayout />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /></Route></Route>
     <Route element={<RequireAuth />}><Route path="/club" element={<ClubLayout />}><Route index element={<Navigate to="home" replace />} /><Route path="home" element={<ClubHomePage />} /><Route path="peliculas" element={<MoviesPage />} /><Route path="peliculas/:id" element={<MovieDetailPage />} /><Route path="resenas/nueva/:idPelicula" element={<ReviewFormPage />} /><Route path="resenas/editar/:idResena" element={<ReviewFormPage />} /><Route path="mis-resenas" element={<MyReviewsPage />} /><Route path="compartidas" element={<SharedReviewsPage />} /><Route path="perfil" element={<ProfilePage />} /></Route></Route>
-    <Route element={<RequireAdmin />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<AdminDashboardPage />} /><Route path="usuarios" element={page('Administrar usuarios')} /><Route path="peliculas" element={page('Administrar películas')} /><Route path="generos" element={<AdminGenresPage />} /><Route path="resenas" element={page('Administrar reseñas')} /></Route></Route>
+    <Route element={<RequireAdmin />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<AdminDashboardPage />} /><Route path="usuarios" element={page('Administrar usuarios')} /><Route path="peliculas" element={<AdminMoviesPage />} /><Route path="generos" element={<AdminGenresPage />} /><Route path="resenas" element={page('Administrar reseñas')} /></Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></BrowserRouter></AuthProvider>;
 }

@@ -23,3 +23,20 @@ export async function deleteGenre(id) {
   const { data } = await api.delete(`/generos/${id}`);
   return data;
 }
+
+export async function getAdminMovies() {
+  const { data } = await api.get('/peliculas', { params: { incluir_inactivas: true } });
+  return data;
+}
+
+export async function saveAdminMovie(values, id) {
+  const { data } = id == null
+    ? await api.post('/peliculas', values)
+    : await api.patch(`/peliculas/${id}`, values);
+  return data;
+}
+
+export async function setMovieStatus(id, activo) {
+  const { data } = await api.patch(`/peliculas/${id}`, { activo });
+  return data;
+}
