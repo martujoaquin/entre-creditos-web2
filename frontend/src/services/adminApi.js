@@ -8,3 +8,18 @@ export async function getAdminDashboard() {
   }
   return data;
 }
+
+export async function createGenre(nombre) {
+  const { data } = await api.post('/generos', { nombre });
+  return data;
+}
+
+export async function updateGenre(id, nombre) {
+  const { data } = await api.patch(`/generos/${id}`, { nombre });
+  return data;
+}
+
+export async function deleteGenre(id) {
+  const { data } = await api.delete(`/generos/${id}`);
+  return data;
+}
