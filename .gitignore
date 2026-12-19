@@ -4,3 +4,5 @@ node_modules/
 # IMAGENES SUBIDAS EN RUNTIME
 backend/uploads/peliculas/*
 !backend/uploads/peliculas/default-poster.png
+# Avatares subidos por usuarios
+/backend/uploads/avatars/avatar_*

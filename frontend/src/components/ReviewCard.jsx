@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { API_ORIGIN, DEFAULT_POSTER, resolveImage } from '../services/clubApi';
+import { DEFAULT_AVATAR, DEFAULT_POSTER, resolveAvatar, resolveImage } from '../services/clubApi';
 
-const AVATAR_FALLBACK = `${API_ORIGIN}/uploads/avatars/default-avatar.png`;
+const AVATAR_FALLBACK = DEFAULT_AVATAR;
 
 export default function ReviewCard({ review, variant = 'home', isOwnReview = false, onDelete, onShare }) {
   const [expanded, setExpanded] = useState(false);
@@ -30,7 +30,7 @@ export default function ReviewCard({ review, variant = 'home', isOwnReview = fal
       {quote && <p className="review-quote">“{quote}”</p>}
       <p className={`fragment${expanded ? '' : ' fragment--collapsed'}`}>“{canExpand && !expanded ? `${content.slice(0, 260).trim()}…` : content}”</p>
       {canExpand && <div className="review-expand-slot"><button className="review-expand-button" type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? 'Mostrar menos' : 'Ver reseña completa'}</button></div>}
-      {variant !== 'my-reviews' && <footer className="review-footer"><div className="review-author">{!avatarFailed ? <img src={resolveImage(avatar || AVATAR_FALLBACK)} alt={`Avatar de ${authorName}`} onError={(event) => { if (event.currentTarget.src !== AVATAR_FALLBACK) { event.currentTarget.src = AVATAR_FALLBACK; } else { setAvatarFailed(true); } }} /> : <span aria-hidden="true">{authorName.charAt(0).toUpperCase()}</span>}<p>{authorName}</p></div>{date && <time dateTime={dateValue}>{date}</time>}</footer>}
+      {variant !== 'my-reviews' && <footer className="review-footer"><div className="review-author">{!avatarFailed ? <img src={resolveAvatar(avatar)} alt={`Avatar de ${authorName}`} onError={(event) => { if (event.currentTarget.getAttribute('src') !== AVATAR_FALLBACK) { event.currentTarget.src = AVATAR_FALLBACK; } else { setAvatarFailed(true); } }} /> : <span aria-hidden="true">{authorName.charAt(0).toUpperCase()}</span>}<p>{authorName}</p></div>{date && <time dateTime={dateValue}>{date}</time>}</footer>}
       {(isOwnReview && onDelete || onShare) && <div className="review-actions" aria-label="Acciones de reseña">
         {isOwnReview && onDelete && <><Link to={`/club/resenas/editar/${review.id_resena}`}>Editar</Link><button type="button" onClick={() => onDelete(review.id_resena)}>Eliminar</button></>}
         {onShare && <button type="button" onClick={() => onShare(review.id_resena ?? review.id)}>Compartir</button>}

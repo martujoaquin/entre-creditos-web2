@@ -9,6 +9,7 @@ const usuarioRoutes = require('./routes/usuarioRoutes');
 const resenaRoutes = require('./routes/resenaRoutes');
 const resenaCompartidaRoutes = require('./routes/resenaCompartidaRoutes');
 const authRoutes = require('./routes/authRoutes');
+const perfilRoutes = require('./routes/perfilRoutes');
 const cors = require('cors');
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api', resenaCompartidaRoutes);
 app.use('/api/resenas', resenaRoutes);
 app.use('/api/peliculas/:id/resenas', resenaRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/perfil', perfilRoutes);
 
 const PORT = 3000;
 

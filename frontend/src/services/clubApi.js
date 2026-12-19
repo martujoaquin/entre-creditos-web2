@@ -1,6 +1,11 @@
 import api from './api';
 export const API_ORIGIN = 'http://localhost:3000';
 export const DEFAULT_POSTER = `${API_ORIGIN}/uploads/peliculas/default-poster.png`;
+export const DEFAULT_AVATAR = '/images/default-avatar.png';
+export function resolveAvatar(path) {
+  if (!path || /(?:^|\/)default-avatar\.png(?:[?#].*)?$/i.test(String(path))) return DEFAULT_AVATAR;
+  return resolveImage(path);
+}
 export function resolveImage(path) { if (!path) return DEFAULT_POSTER; if (/^https?:\/\//i.test(path)) return path; return `${API_ORIGIN}/${String(path).replace(/^\/+/, '')}`; }
 export async function getMovies() { const { data } = await api.get('/peliculas'); return Array.isArray(data) ? data : []; }
 export async function getGenres() { const { data } = await api.get('/generos'); return Array.isArray(data) ? data : []; }
