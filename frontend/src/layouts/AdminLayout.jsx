@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Footer from '../components/Footer';
 
 const sections = [
   ['Dashboard', '/admin/dashboard'],
@@ -63,6 +64,7 @@ export default function AdminLayout() {
           </div>}
         </header>
         <main className="admin-content"><Outlet /></main>
+        <Footer variant="admin" />
       </div>
     </div>
   );

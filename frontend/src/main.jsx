@@ -9,6 +9,7 @@ import './styles/public-auth.css';
 import './styles/review-pages.css';
 import './styles/profile.css';
 import './styles/admin.css';
+import './styles/footer.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
