@@ -13,14 +13,37 @@ export default function MovieDetailPage() {
   const [movie, setMovie] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [status, setStatus] = useState('loading');
+  const [resolvedId, setResolvedId] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [shareId, setShareId] = useState(null);
   const handleDelete = async (reviewId) => {
     await deleteReview(reviewId);
     setReviews((items) => items.filter((item) => item.id_resena !== reviewId));
   };
-  useEffect(() => { let active = true; Promise.all([getMovies(), getMovieReviews(id)]).then(([movies, reviewsData]) => { if (!active) return; const found = movies.find((item) => String(item.id_pelicula) === String(id)); if (!found) { setStatus('not-found'); return; } setMovie(found); setReviews(reviewsData); setStatus('ready'); }).catch(() => active && setStatus('error')); return () => { active = false; }; }, [id]);
-  if (status === 'loading') return <p className="detail-state">Cargando película...</p>;
+  useEffect(() => {
+    let active = true;
+    setStatus('loading');
+    setResolvedId(null);
+    setMovie(null);
+    setReviews([]);
+    setDeleteId(null);
+    setShareId(null);
+    Promise.all([getMovies(), getMovieReviews(id)]).then(([movies, reviewsData]) => {
+      if (!active) return;
+      const found = movies.find((item) => String(item.id_pelicula) === String(id));
+      setResolvedId(id);
+      if (!found) { setStatus('not-found'); return; }
+      setMovie(found);
+      setReviews(reviewsData);
+      setStatus('ready');
+    }).catch((error) => {
+      if (!active) return;
+      setResolvedId(id);
+      setStatus(error.response?.status === 404 ? 'not-found' : 'error');
+    });
+    return () => { active = false; };
+  }, [id]);
+  if (resolvedId !== id || status === 'loading') return <p className="detail-state">Cargando película...</p>;
   if (status === 'error') return <section className="detail-state" role="alert"><p>No pudimos cargar esta película.</p><Link className="detail-back-link" to="/club/peliculas">Volver a películas</Link></section>;
   if (status === 'not-found') return <section className="detail-state"><p>La película no existe o no está disponible.</p><Link className="detail-back-link" to="/club/peliculas">Volver a películas</Link></section>;
   const userId = user?.id_usuario ?? user?.id;
