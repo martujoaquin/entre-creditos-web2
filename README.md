@@ -1,289 +1,126 @@
-# Entre Creditos
+# Entre Créditos
 
-## Caratula
+**Las mejores historias empiezan cuando termina la película.**
 
-- Autor/a: Joaquin Martina
-- Materia: Programacion Web 1
-- Carrera: Tecnicatura en Programacion de Sistemas - UCES
-- Trabajo: Examen final
-- Fecha de presentacion: 22/07/2026
+Entre Créditos es un club privado para amantes del cine. La película inicia la conversación y la reseña es el centro del producto. Los miembros exploran el catálogo, escriben reseñas y se las recomiendan a otros miembros.
 
-## Descripcion del sistema
+El sitio tiene una zona pública, un Club para usuarios autenticados y un panel de Administración. Compartir una reseña significa recomendársela directamente a otro miembro. Su visibilidad dentro del Club se mantiene.
 
-**Entre Creditos** es un sitio web para un club de cine donde los usuarios registrados pueden consultar peliculas, publicar reseñas, editar sus propias publicaciones y compartirlas con otros miembros registrados.
+## Tecnologías
 
-El sistema esta dividido en tres grandes areas:
+- **Frontend** — React, Vite, React Router, Axios, React Hook Form, Yup y CSS.
+- **Backend** — Node.js, Express, Sequelize, MySQL mediante `mysql2`, JWT y `bcryptjs`.
+- **Imágenes** — Multer recibe los archivos y Express sirve las imágenes almacenadas.
 
-- **Area publica:** presenta el sitio, muestra una introduccion a la propuesta y permite acceder al registro o inicio de sesion.
-- **Area privada:** permite a los usuarios autenticados navegar peliculas, crear reseñas, ver sus propias reseñas, compartirlas con otros usuarios y consultar las reseñas que otros miembros les compartieron.
-- **Area administrativa:** permite a un usuario administrador gestionar usuarios, peliculas, generos y reseñas publicadas.
+## Funcionalidades
 
-La tematica elegida es cinematografica. El objetivo del sistema es simular una comunidad privada donde las publicaciones principales son reseñas de peliculas.
+- **Zona pública** — Landing con últimas reseñas, registro e inicio de sesión.
+- **Club** — Inicio, catálogo con filtros por género, búsqueda en el navbar, detalle de películas y lectura de reseñas. Los miembros pueden crear, editar y eliminar sus reseñas, consultar Mis reseñas, compartirlas y ver Compartidas conmigo.
+- **Perfil** — Edición de nombre y avatar, estadísticas de actividad y cambio de contraseña. Los miembros pueden cerrar sesión desde el menú.
+- **Administración** — Dashboard, gestión de géneros, alta y edición de películas, activación e inactivación de películas, edición de usuarios y avatares, cambios de rol y estado, lectura y eliminación de reseñas.
 
-## Funcionalidades principales
+Los usuarios se registran desde la aplicación. Películas y usuarios se inactivan sin eliminarlos físicamente. El administrador puede leer y eliminar reseñas ajenas; la edición del contenido corresponde al autor.
 
-### Usuarios
+## Requisitos
 
-- Registro de nuevos usuarios.
-- Inicio y cierre de sesion.
-- Validacion de email y contraseñas.
-- Perfil de usuario con avatar.
-- Cambio de contraseñas.
-- Bloqueo de acceso para usuarios inactivos.
+- Node.js y npm. La versión instalada de Vite requiere Node `^20.19.0 || >=22.12.0`.
+- MySQL y una instancia local preparada para el proyecto.
+- Opcionalmente, MySQL Workbench o phpMyAdmin para revisar el esquema.
 
-### Peliculas
+XAMPP puede utilizarse para iniciar MySQL. El backend de Web II se ejecuta con Node.js y Express. No necesita Apache ni PHP.
 
-- Catalogo de peliculas para usuarios autenticados.
-- Detalle de cada pelicula.
-- Imagen, titulo, director, año, genero y sinopsis.
-- Alta y edicion de peliculas desde el panel administrativo.
-- Activacion e inactivacion de peliculas.
+## Preparación local
 
-### Reseñas
+### Base de datos
 
-- Creacion de reseñas por parte de usuarios registrados.
-- Edicion y eliminacion de reseñas propias.
-- Puntuacion entre 1 y 5.
-- Frase destacada opcional.
-- Una reseña por usuario para cada pelicula.
-- Visualizacion de ultimas reseñas en la pagina publica.
-- Administracion de reseñas desde el panel interno.
+Web II utiliza el esquema de Entre Créditos mediante Sequelize. Las tablas principales son `usuarios`, `generos`, `peliculas`, `resenas` y `resenas_compartidas`.
 
-### Compartir contenido
+El archivo `database/entre_creditos.sql` contiene la creación del esquema y datos iniciales. **Incluye instrucciones `DROP TABLE` y datos de usuarios.** Revisalo antes de usarlo. Para una instalación nueva, importalo únicamente en una instancia local aislada y vacía donde no exista una base `entre_creditos` que deba conservarse. Si ya tenés datos, respaldalos y no importes el script sobre esa base. `database/inserts.sql` contiene inserciones adicionales y requiere una revisión previa; no es necesario ejecutarlo para iniciar la aplicación.
 
-- Los usuarios pueden compartir reseñas con uno o mas usuarios registrados.
-- El sistema permite buscar usuarios disponibles para compartir.
-- Cada usuario cuenta con una seccion de reseñas compartidas con él.
-- No se permite compartir una reseña con uno mismo.
-- Se evita duplicar la misma reseña compartida con el mismo destinatario.
-
-### Administracion
-
-El panel administrativo permite:
-
-- Consultar un resumen general del sistema.
-- Gestionar usuarios.
-- Modificar roles de administrador.
-- Activar o inactivar usuarios.
-- Gestionar peliculas.
-- Gestionar generos.
-- Ver y administrar reseñas.
-
-## Tecnologias utilizadas
-
-### Frontend
-
-- Angular 20
-- TypeScript
-- HTML
-- CSS
-- RxJS
+La conexión se configura en `backend/config/database.js`. Ajustá allí el host, puerto, nombre de base, usuario y contraseña de tu instancia local. El proyecto usa `entre_creditos` y el entorno local de referencia utiliza el puerto `3307`. La conexión todavía está definida en ese archivo; las variables de JWT no configuran MySQL. Evitá publicar credenciales locales.
 
 ### Backend
 
-- PHP
-- PDO
-- MySQL / MariaDB
-- Sesiones PHP
+Desde la raíz del repositorio, en una terminal
 
-### Entorno de desarrollo
-
-- XAMPP
-- Node.js
-- Angular CLI
-
-## Bibliotecas y recursos de terceros
-
-El frontend fue desarrollado con Angular y sus dependencias oficiales, instaladas mediante `npm`.
-
-Las dependencias principales se encuentran documentadas en:
-
-```text
-frontend/package.json
+```bash
+cd backend
+npm ci
 ```
 
-Entre ellas:
+En `backend/`, si todavía no tenés un archivo `.env`, copiá la plantilla
 
-- `@angular/core`
-- `@angular/common`
-- `@angular/forms`
-- `@angular/router`
-- `rxjs`
-- `typescript`
-
-Las imagenes y recursos visuales propios del sitio se encuentran en:
-
-```text
-frontend/public/images/
-backend/uploads/
+```bash
+cp .env.example .env
 ```
 
-## Estructura del proyecto
+Configurá estas variables en `.env`
 
-```text
-entre-creditos/
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── uploads/
-│   └── index.php
-│
-├── database/
-│   ├── entre_creditos.sql
-│   └── modelo_base_datos.xlsx
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── angular.json
-│   ├── package.json
-│   └── package-lock.json
-│
-├── recursos/
-├── storage/
-└── README.md
+```dotenv
+JWT_SECRET=reemplazar_por_un_secreto_largo_y_aleatorio
+JWT_EXPIRES_IN=1h
 ```
 
-## Base de datos
+Usá un secreto propio y mantené `.env` fuera de Git. Con MySQL iniciado y la conexión configurada, ejecutá
 
-La base de datos principal se llama:
-
-```text
-entre_creditos
+```bash
+npm run dev
 ```
 
-El script inicial se encuentra en:
+Express escucha en `http://localhost:3000`. El script `npm start` también inicia el backend sin reinicio automático.
 
-```text
-database/entre_creditos.sql
+### Frontend
+
+En otra terminal, desde la raíz del repositorio
+
+```bash
+cd frontend
+npm ci
+npm run dev
 ```
 
-Tablas principales:
+Abrí `http://localhost:5173`. La URL de la API está definida en `frontend/src/services/api.js` y el origen de imágenes en `frontend/src/services/clubApi.js`. Si cambiás la dirección del backend, revisá ambos archivos. Si cambia el origen del frontend, revisá también CORS en `backend/index.js`.
 
-- `usuarios`
-- `generos`
-- `peliculas`
-- `reseñas`
-- `reseñas_compartidas`
+Para generar la compilación del frontend
 
-El script incluye:
-
-- Creacion de tablas.
-- Claves primarias.
-- Claves foraneas.
-- Restricciones de unicidad.
-- Generos iniciales.
-- Usuario administrador inicial.
-
-## Credenciales iniciales
-
-El script SQL crea un usuario administrador inicial:
-
-```text
-Email: admin@entrecreditos.com
-contraseñas: Admin123!
+```bash
+npm run build
 ```
 
-Se recomienda cambiar la contraseñas luego de instalar y probar el sistema.
+## Autenticación y permisos
 
-## Uso del sistema
+El registro crea un usuario común. El inicio de sesión entrega un JWT que el frontend utiliza en las solicitudes protegidas. Express verifica el token y consulta el estado y rol actuales del usuario. Una cuenta inactiva pierde el acceso ante la siguiente solicitud protegida.
 
-### Usuario comun
+Las rutas de Administración requieren permisos de administrador tanto en React como en Express. Si un usuario pierde ese rol, conserva su acceso al Club mientras su cuenta siga activa. El cambio de contraseña se realiza desde Perfil. Las contraseñas nuevas se validan con un máximo de 72 bytes UTF-8 y se almacenan mediante `bcryptjs`.
 
-1. Ingresar al sitio.
-2. Registrarse con nombre completo, email y contraseñas segura.
-3. Iniciar sesion.
-4. Navegar el catalogo de peliculas.
-5. Crear una reseña desde el detalle de una pelicula.
-6. Entrar a "Mis reseñas" para editar, eliminar o compartir publicaciones.
-7. Seleccionar uno o mas usuarios para compartir una reseña.
-8. Consultar la seccion "Compartidas" para ver reseñas recibidas.
+## Imágenes
 
-### Usuario administrador
+Los pósteres se guardan en `backend/uploads/peliculas/` y los avatares subidos en `backend/uploads/avatars/`. MySQL guarda sus rutas y Express sirve `/uploads`. Las cargas admiten JPG, PNG y WebP de hasta 2 MB, con validación del contenido. Hay imágenes predeterminadas para pósteres y avatares. Los archivos subidos durante el uso se mantienen fuera del repositorio.
 
-1. Iniciar sesion con la cuenta administradora.
-2. Acceder al panel de administracion.
-3. Gestionar usuarios, peliculas, generos y reseñas.
-4. Activar o inactivar usuarios y peliculas segun corresponda.
-
-## Reglas de negocio principales
-
-- Solo los usuarios autenticados pueden acceder al area privada.
-- Solo los administradores pueden acceder al panel de administracion.
-- Los usuarios inactivos no pueden iniciar sesion.
-- Las peliculas inactivas no se muestran en el catalogo general.
-- No se pueden crear reseñas para peliculas inactivas.
-- Cada usuario puede crear solo una reseña por pelicula.
-- El autor puede editar o eliminar su propia reseña.
-- El administrador puede administrar las reseñas del sistema.
-- Una reseña se puede compartir con varios usuarios registrados.
-
-## Seguridad aplicada
-
-El proyecto contempla medidas basicas de seguridad vistas en la materia:
-
-- contraseñass almacenadas con hash mediante `password_hash`.
-- Verificacion de contraseñass con `password_verify`.
-- Consultas SQL preparadas con PDO.
-- Validacion de email.
-- Validacion de campos obligatorios.
-- Validacion de IDs numericos.
-- Validacion de roles y permisos.
-- Middleware de autenticacion.
-- Middleware de administrador.
-- Validacion de tipo MIME y tamaño en imagenes subidas.
-- Separacion entre usuarios comunes y administradores.
-
-## Archivos destacados
+## Estructura principal
 
 ```text
-backend/index.php
+backend/
+  config/        Conexión a MySQL
+  controllers/   Operaciones de la API
+  middleware/    Autenticación, permisos y carga de imágenes
+  models/        Modelos y relaciones Sequelize
+  routes/        Rutas HTTP
+  uploads/       Imágenes almacenadas
+  utils/         Utilidades compartidas
+frontend/
+  public/        Recursos visuales
+  src/
+    components/  Componentes reutilizables
+    context/     Estado de autenticación
+    layouts/     Estructuras de navegación
+    pages/       Pantallas
+    services/    Cliente HTTP y servicios
+    styles/      Estilos
+database/        SQL del esquema y datos iniciales
+backend-web1/     Backend PHP histórico de Web I
 ```
 
-Punto de entrada de la API PHP. Define las acciones y recursos principales.
+## Contexto académico
 
-```text
-backend/config/database.php
-```
-
-Configuracion de conexion a MySQL mediante PDO.
-
-```text
-backend/controllers/
-```
-
-Controladores encargados de validar solicitudes y coordinar modelos.
-
-```text
-backend/models/
-```
-
-Modelos con consultas SQL y acceso a datos.
-
-```text
-backend/middleware/
-```
-
-Verificaciones de autenticacion y permisos.
-
-```text
-frontend/src/app/app.routes.ts
-```
-
-Rutas principales de Angular y proteccion de accesos.
-
-```text
-frontend/src/app/features/
-```
-
-Funcionalidades del sistema separadas por area: publica, autenticacion, club y administracion.
-
-## Modelo de datos resumido
-
-- Un usuario puede crear muchas reseñas.
-- Una pelicula puede tener muchas reseñas.
-- Un genero puede estar asociado a muchas peliculas.
-- Una reseña puede compartirse con muchos usuarios.
-- La tabla `reseñas_compartidas` relaciona reseñas, remitentes y destinatarios.
+El proyecto nació en Programación Web I con Angular, PHP y MySQL. Esta versión corresponde a la migración de Programación Web II a React y Express, conservando el modelo de datos y la identidad visual del Club. El backend PHP se conserva como referencia histórica.
