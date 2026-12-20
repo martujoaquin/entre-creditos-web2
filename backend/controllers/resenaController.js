@@ -243,8 +243,7 @@ const actualizarResena = async (req, res) => {
         const resena = await Resena.findByPk(id);
         if (!resena) return res.status(404).json({ mensaje: 'La reseña no existe' });
 
-        const esAdmin = req.user.es_admin === 1 || req.user.es_admin === true;
-        if (!esAdmin && resena.id_usuario !== req.user.id_usuario) return res.status(403).json({ mensaje: 'No tiene permisos para editar esta reseña' });
+        if (resena.id_usuario !== req.user.id_usuario) return res.status(403).json({ mensaje: 'Solo el autor puede editar esta reseña' });
 
         await resena.update(validacion.datos);
         await resena.reload({ attributes: ['id_resena', 'id_usuario', 'id_pelicula', 'frase_destacada', 'contenido', 'puntuacion', 'fecha_creacion', 'fecha_modificacion'], include: [autorInclude] });

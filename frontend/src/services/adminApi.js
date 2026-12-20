@@ -50,3 +50,8 @@ export async function updateAdminUser(id, values) {
   const { data } = await api.patch(`/usuarios/${id}`, values);
   return data;
 }
+
+export async function getAdminReviews() {
+  const { data } = await api.get('/resenas/admin');
+  return data.resenas || [];
+}
