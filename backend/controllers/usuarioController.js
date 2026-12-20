@@ -132,6 +132,9 @@ const actualizarUsuario = async (req, res) => {
         }
 
         cambios.email = body.email.trim().toLowerCase();
+        if (cambios.email.length > 150) {
+            return res.status(400).json({ mensaje: 'El email no puede superar los 150 caracteres' });
+        }
 
         if (cambios.email === '' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cambios.email)) {
             return res.status(400).json({ mensaje: 'El email no es válido' });

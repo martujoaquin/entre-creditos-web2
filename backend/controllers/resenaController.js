@@ -118,7 +118,10 @@ const obtenerResenasPorPelicula = async (req, res) => {
                 'contenido', 'puntuacion', 'fecha_creacion', 'fecha_modificacion'
             ],
             where: { id_pelicula: id },
-            include: [autorInclude],
+            include: [
+                autorInclude,
+                { model: Pelicula, as: 'pelicula', attributes: [], where: { activo: 1 }, required: true }
+            ],
             order: [['fecha_creacion', 'DESC']]
         });
 
@@ -134,7 +137,7 @@ const obtenerMisResenas = async (req, res) => {
         const resenas = await Resena.findAll({
             attributes: ['id_resena', 'id_usuario', 'id_pelicula', 'frase_destacada', 'contenido', 'puntuacion', 'fecha_creacion', 'fecha_modificacion'],
             where: { id_usuario: req.user.id_usuario },
-            include: [{ model: Pelicula, as: 'pelicula', attributes: ['id_pelicula', 'titulo', 'director', 'anio', 'imagen'] }],
+            include: [{ model: Pelicula, as: 'pelicula', attributes: ['id_pelicula', 'titulo', 'director', 'anio', 'imagen', 'activo'] }],
             order: [['fecha_creacion', 'DESC'], ['id_resena', 'DESC']]
         });
         return res.json({ success: true, resenas });
@@ -169,7 +172,6 @@ const obtenerResena = async (req, res) => {
     const id = entero(req.params.id);
     if (!idValido(id)) return res.status(400).json({ mensaje: 'La reseña es obligatoria' });
 
-    // Hasta Etapa 6 el detalle queda bloqueado: Web I exigía autor o administrador.
     if (!req.user) return res.status(401).json({ mensaje: 'Esta operación requiere autenticación' });
 
     try {
@@ -178,16 +180,21 @@ const obtenerResena = async (req, res) => {
                 'id_resena', 'id_usuario', 'id_pelicula', 'frase_destacada',
                 'contenido', 'puntuacion', 'fecha_creacion', 'fecha_modificacion'
             ],
-            include: [autorInclude]
+            include: [
+                autorInclude,
+                { model: Pelicula, as: 'pelicula', attributes: ['id_pelicula', 'titulo', 'activo'], required: true }
+            ]
         });
 
-        if (!resena) return res.status(404).json({ mensaje: 'La reseña no existe' });
+        if (!resena || !resena.pelicula) return res.status(404).json({ mensaje: 'La reseña no existe' });
 
         const esAdmin = req.user.es_admin === 1 || req.user.es_admin === true;
         if (!esAdmin && resena.id_usuario !== req.user.id_usuario) {
+            if (resena.pelicula.activo !== 1) {
+                return res.status(404).json({ mensaje: 'La reseña no está disponible' });
+            }
             return res.status(403).json({ mensaje: 'No tiene permisos para ver esta reseña' });
         }
-
         return res.json({ success: true, resena });
     } catch {
         return res.status(500).json({ mensaje: 'No se pudo obtener la reseña' });
@@ -240,10 +247,15 @@ const actualizarResena = async (req, res) => {
     }
 
     try {
-        const resena = await Resena.findByPk(id);
+        const resena = await Resena.findByPk(id, {
+            include: [{ model: Pelicula, as: 'pelicula', attributes: ['activo'], required: true }]
+        });
         if (!resena) return res.status(404).json({ mensaje: 'La reseña no existe' });
 
         if (resena.id_usuario !== req.user.id_usuario) return res.status(403).json({ mensaje: 'Solo el autor puede editar esta reseña' });
+        if (!resena.pelicula || resena.pelicula.activo !== 1) {
+            return res.status(409).json({ mensaje: 'No se puede editar una reseña de una película inactiva' });
+        }
 
         await resena.update(validacion.datos);
         await resena.reload({ attributes: ['id_resena', 'id_usuario', 'id_pelicula', 'frase_destacada', 'contenido', 'puntuacion', 'fecha_creacion', 'fecha_modificacion'], include: [autorInclude] });

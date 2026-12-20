@@ -54,6 +54,7 @@ function EditDialog({ user, onClose, onSuccess }) {
     defaultValues: { nombre_completo: user.nombre_completo, email: user.email }
   });
   const [file, setFile] = useState(null);
+  const fileInput = useRef(null);
   const [preview, setPreview] = useState('');
   const [fileError, setFileError] = useState('');
   const [error, setError] = useState('');
@@ -73,6 +74,11 @@ function EditDialog({ user, onClose, onSuccess }) {
       return;
     }
     setFile(selected);
+  };
+  const discardFile = () => {
+    setFile(null);
+    setFileError('');
+    if (fileInput.current) fileInput.current.value = '';
   };
   const close = () => { if (!pending.current) onClose(); };
   const submit = async (values) => {
@@ -99,12 +105,13 @@ function EditDialog({ user, onClose, onSuccess }) {
       {errors.nombre_completo && <p className="admin-modal__error" role="alert">{errors.nombre_completo.message}</p>}
       <label>Email<input type="email" maxLength={150} disabled={isSubmitting} {...register('email')} /></label>
       {errors.email && <p className="admin-modal__error" role="alert">{errors.email.message}</p>}
-      <label>Avatar<input type="file" accept="image/jpeg,image/png,image/webp" disabled={isSubmitting} onChange={selectFile} /></label>
+      <label>Avatar<input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" disabled={isSubmitting} onChange={selectFile} /></label>
       <div className="admin-users__preview"><UserAvatar user={user} src={preview} /><span>{file?.name || 'Avatar actual'}</span></div>
+      {(file || fileError) && <button className="admin-secondary-button" type="button" disabled={isSubmitting} onClick={discardFile}>Descartar selección</button>}
       {(fileError || error) && <p className="admin-modal__error" role="alert">{fileError || error}</p>}
       <footer className="admin-modal__footer">
         <button className="admin-secondary-button" type="button" disabled={isSubmitting} onClick={close}>Cancelar</button>
-        <button className="admin-primary-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Guardando...' : 'Guardar cambios'}</button>
+        <button className="admin-primary-button" type="submit" disabled={isSubmitting || Boolean(fileError)}>{isSubmitting ? 'Guardando...' : 'Guardar cambios'}</button>
       </footer>
     </form>
   </dialog>;

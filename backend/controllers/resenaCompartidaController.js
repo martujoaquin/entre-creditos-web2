@@ -69,6 +69,7 @@ const obtenerCompartidas = async (req, res) => {
                 {
                     model: Resena,
                     as: 'resena',
+                    required: true,
                     attributes: [
                         'id_resena', 'frase_destacada', 'contenido', 'puntuacion',
                         'fecha_creacion', 'fecha_modificacion'
@@ -83,7 +84,8 @@ const obtenerCompartidas = async (req, res) => {
                             model: Pelicula,
                             as: 'pelicula',
                             attributes: ['id_pelicula', 'titulo', 'director', 'anio', 'imagen'],
-                            where: { activo: 1 }
+                            where: { activo: 1 },
+                            required: true
                         }
                     ]
                 }

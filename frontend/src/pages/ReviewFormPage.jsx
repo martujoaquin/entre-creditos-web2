@@ -27,6 +27,10 @@ export default function ReviewFormPage() {
         const review = idResena ? await getReview(idResena) : null;
         const userId = user?.id_usuario ?? user?.id;
         if (review && String(review.id_usuario) !== String(userId)) throw new Error('Sin permisos');
+        if (review?.pelicula?.activo != null && Number(review.pelicula.activo) === 0) {
+          if (active) setError('No se puede editar una reseña de una película inactiva.');
+          return;
+        }
         if (!idResena) {
           const reviews = await getMovieReviews(idPelicula);
           if (reviews.some((item) => String(item.id_usuario ?? item.autor?.id_usuario) === String(userId))) {
@@ -58,7 +62,7 @@ export default function ReviewFormPage() {
     } catch (err) { setError(err.response?.data?.mensaje || 'No se pudo guardar la reseña.'); }
   };
   if (loading) return <p>Cargando película...</p>;
-  if (!movie) return <p role="alert">{error}</p>;
+  if (!movie) return <div><p role="alert">{error}</p><Link className="review-back-link" to="/club/mis-resenas">Volver a mis reseñas</Link></div>;
   const back = `/club/peliculas/${movie.id_pelicula}`;
   return <section className="new-review-page">
     <Link className="review-back-link" to={back}>← Volver a la película</Link>

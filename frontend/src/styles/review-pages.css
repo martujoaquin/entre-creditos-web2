@@ -357,6 +357,29 @@
 .review--my-reviews .review-quote { margin:14px 0 0; color:var(--gold); font:italic 500 1.25rem/1.24 Georgia,'Times New Roman',serif; }
 .review--my-reviews .fragment { display:block; min-height:0; margin:8px 0 0; color:#C3C6CE; font-size:16px; line-height:1.55; }
 .review--my-reviews .fragment--collapsed { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:5; }
+.review--my-reviews .review-archive { min-width:0; margin-top:14px; }
+.review--my-reviews .review-archive__notice {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px;
+  padding:10px 14px; border:1px solid rgba(212,175,55,.32); border-radius:var(--radius-input);
+  background:rgba(212,175,55,.07);
+}
+.review--my-reviews .review-archive__notice p { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin:0; }
+.review--my-reviews .review-archive__notice strong { color:var(--gold); font:600 15px/1.4 var(--sans); }
+.review--my-reviews .review-archive__notice span { color:var(--muted); font:400 13px/1.4 var(--sans); }
+.review--my-reviews .review-archive__notice span::before { content:'·'; margin-right:8px; }
+.review--my-reviews .review-archive__toggle {
+  min-height:36px; padding:6px 12px; border:1px solid rgba(212,175,55,.4); border-radius:var(--radius-button);
+  background:transparent; color:var(--gold); font:600 13px/1.4 var(--sans); cursor:pointer;
+}
+.review--my-reviews .review-archive__toggle:hover { background:rgba(212,175,55,.1); }
+.review--my-reviews .review-archive__toggle:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.review--my-reviews .review-archive__viewport { min-width:0; overflow-wrap:anywhere; }
+.review--my-reviews .review-archive__viewport--hidden { max-height:112px; overflow:hidden; user-select:none; }
+.review--my-reviews .review-archive__copy { transition:filter .2s ease; }
+.review--my-reviews .review-archive__viewport--hidden .review-archive__copy { filter:blur(5px); }
+@media (prefers-reduced-motion:reduce) {
+  .review--my-reviews .review-archive__copy { transition:none; }
+}
 .review-actions { display:flex; flex-wrap:wrap; gap:0; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.06); }
 .review-actions a,.review-actions button { padding:0; border:0; background:transparent; color:var(--primary-hover); font:700 13px/1.4 var(--sans); text-decoration:none; cursor:pointer; transition:color .2s ease; }
 .review-actions a::after,.review--my-reviews .review-actions button:not(:last-child)::after { content:'·'; margin:0 9px; color:var(--muted-disabled); }

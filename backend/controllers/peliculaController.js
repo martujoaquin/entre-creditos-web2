@@ -88,6 +88,9 @@ const crearPelicula = async (req, res) => {
 
     if (!titulo) return res.status(400).json({ mensaje: 'El título es obligatorio' });
     if (!director) return res.status(400).json({ mensaje: 'El director es obligatorio' });
+    if (titulo.length > 150) return res.status(400).json({ mensaje: 'El título no puede superar los 150 caracteres' });
+    if (director.length > 120) return res.status(400).json({ mensaje: 'El director no puede superar los 120 caracteres' });
+    if (!sinopsis) return res.status(400).json({ mensaje: 'La sinopsis es obligatoria' });
     if (!anioValido(anio)) return res.status(400).json({ mensaje: 'El año ingresado no es válido' });
     if (!(await validarGenero(id_genero))) return res.status(400).json({ mensaje: 'El género seleccionado no existe' });
     if (!estadoValido(activo)) return res.status(400).json({ mensaje: 'El estado debe ser 0 o 1' });
@@ -145,6 +148,9 @@ const actualizarPelicula = async (req, res) => {
                 cambios[campo] = cambios[campo].trim();
             }
         }
+        if ('titulo' in cambios && cambios.titulo.length > 150) return res.status(400).json({ mensaje: 'El título no puede superar los 150 caracteres' });
+        if ('director' in cambios && cambios.director.length > 120) return res.status(400).json({ mensaje: 'El director no puede superar los 120 caracteres' });
+        if ('sinopsis' in cambios && !cambios.sinopsis) return res.status(400).json({ mensaje: 'La sinopsis es obligatoria' });
         if ('anio' in cambios) {
             cambios.anio = normalizarEntero(cambios.anio);
             if (!anioValido(cambios.anio)) return res.status(400).json({ mensaje: 'El año ingresado no es válido' });

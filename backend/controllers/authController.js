@@ -86,6 +86,13 @@ const registrar = async (req, res) => {
         });
     }
 
+    if (emailNormalizado.length > 150) {
+        return res.status(400).json({
+            success: false,
+            mensaje: 'El email no puede superar los 150 caracteres'
+        });
+    }
+
     if (password !== confirm_password) {
         return res.status(400).json({
             success: false,
@@ -165,6 +172,13 @@ const login = async (req, res) => {
 
     const emailNormalizado = email.trim().toLowerCase();
 
+    if (emailNormalizado.length > 150) {
+        return res.status(400).json({
+            success: false,
+            mensaje: 'El email no puede superar los 150 caracteres'
+        });
+    }
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
         return res.status(400).json({
             success: false,
@@ -190,6 +204,8 @@ const login = async (req, res) => {
             hash = '$2b$' + hash.slice(4);
         }
 
+        // Web I permitió contraseñas largas. Se conserva la verificación de hashes
+        // históricos; bcrypt solo considera los primeros 72 bytes.
         const passwordCorrecta = await bcrypt.compare(password, hash);
 
         if (!passwordCorrecta) {

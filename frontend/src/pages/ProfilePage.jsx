@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -54,10 +54,12 @@ function PasswordField({ label, name, register, error, disabled }) {
 }
 
 function ProfileEditor({ user, onCancel, onSaved }) {
-  const { register, handleSubmit, setError, clearErrors, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: yupResolver(nameSchema), defaultValues: { nombre: user.nombre_completo }
   });
   const [file, setFile] = useState(null);
+  const fileInput = useRef(null);
+  const [fileError, setFileError] = useState('');
   const [preview, setPreview] = useState('');
   const [error, setErrorMessage] = useState('');
   useEffect(() => {
@@ -69,17 +71,22 @@ function ProfileEditor({ user, onCancel, onSaved }) {
   const selectFile = (event) => {
     const selected = event.target.files?.[0] || null;
     setFile(null);
-    clearErrors('avatar');
+    setFileError('');
     if (!selected) return;
     if (!allowedImages.includes(selected.type) || selected.size > 2 * 1024 * 1024) {
-      setError('avatar', { message: 'Seleccioná una imagen JPG, PNG o WebP de hasta 2 MB.' });
+      setFileError('Seleccioná una imagen JPG, PNG o WebP de hasta 2 MB.');
       event.target.value = '';
       return;
     }
     setFile(selected);
   };
+  const discardFile = () => {
+    setFile(null);
+    setFileError('');
+    if (fileInput.current) fileInput.current.value = '';
+  };
   const submit = async (values) => {
-    if (errors.avatar) return;
+    if (fileError) return;
     setErrorMessage('');
     try {
       const updated = await saveProfile(normalizeName(values.nombre), file);
@@ -92,11 +99,12 @@ function ProfileEditor({ user, onCancel, onSaved }) {
       <Avatar className="profile-form__preview" src={preview || resolveAvatar(user.avatar)} name={user.nombre_completo} />
       <div className="profile-form__file">
         <label htmlFor="profile-avatar">Cambiar foto</label>
-        <input id="profile-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectFile} disabled={isSubmitting} />
+        <input ref={fileInput} id="profile-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectFile} disabled={isSubmitting} />
         <span>{file?.name || 'Ningún archivo seleccionado'}</span>
+        {(file || fileError) && <button className="btn-secondary" type="button" disabled={isSubmitting} onClick={discardFile}>Descartar selección</button>}
       </div>
     </div>
-    {errors.avatar && <p className="profile-form__error" role="alert">{errors.avatar.message}</p>}
+    {fileError && <p className="profile-form__error" role="alert">{fileError}</p>}
     <div className="profile-form__field">
       <label htmlFor="profile-name">Nombre completo</label>
       <input id="profile-name" autoComplete="name" maxLength={100} disabled={isSubmitting} {...register('nombre')} />
@@ -104,7 +112,7 @@ function ProfileEditor({ user, onCancel, onSaved }) {
     </div>
     {error && <p className="profile-form__error" role="alert">{error}</p>}
     <div className="profile-form__actions">
-      <button className="btn-primary" disabled={isSubmitting}>{isSubmitting ? 'Guardando...' : 'Guardar cambios'}</button>
+      <button className="btn-primary" disabled={isSubmitting || Boolean(fileError)}>{isSubmitting ? 'Guardando...' : 'Guardar cambios'}</button>
       <button className="btn-secondary" type="button" disabled={isSubmitting} onClick={onCancel}>Cancelar</button>
     </div>
   </form>;

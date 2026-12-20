@@ -38,6 +38,10 @@ function GenreDialog({ mode, genre, onClose, onSuccess }) {
       setError('El nombre del género es obligatorio');
       return;
     }
+    if (!deleting && normalized.length > 80) {
+      setError('El nombre del género no puede superar los 80 caracteres.');
+      return;
+    }
     pending.current = true;
     setProcessing(true);
     setError('');

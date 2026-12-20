@@ -19,6 +19,9 @@ const crearGenero = async (req, res) => {
     if (nombre === '') {
         return res.status(400).json({ mensaje: 'El nombre del género es obligatorio' });
     }
+    if (nombre.length > 80) {
+        return res.status(400).json({ mensaje: 'El nombre del género no puede superar los 80 caracteres' });
+    }
 
     try {
         const generoExistente = await Genero.findOne({ where: { nombre } });
@@ -49,6 +52,9 @@ const actualizarGenero = async (req, res) => {
 
     if (nombre === '') {
         return res.status(400).json({ mensaje: 'El nombre del género es obligatorio' });
+    }
+    if (nombre.length > 80) {
+        return res.status(400).json({ mensaje: 'El nombre del género no puede superar los 80 caracteres' });
     }
 
     try {

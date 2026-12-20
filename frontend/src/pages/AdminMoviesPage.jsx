@@ -28,6 +28,8 @@ function MovieDialog({ movie, genres, onClose, onSuccess }) {
     id_genero: String(movie.id_genero), sinopsis: movie.sinopsis || ''
   } : { ...emptyForm });
   const [file, setFile] = useState(null);
+  const fileInput = useRef(null);
+  const [fileError, setFileError] = useState('');
   const [preview, setPreview] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -48,22 +50,30 @@ function MovieDialog({ movie, genres, onClose, onSuccess }) {
   const change = (event) => setForm({ ...form, [event.target.name]: event.target.value });
   const selectImage = (event) => {
     const selected = event.target.files?.[0];
+    setFileError('');
     if (selected && (!imageTypes.includes(selected.type) || selected.size > 2 * 1024 * 1024)) {
       event.target.value = '';
       setFile(null);
-      setError('La imagen debe ser JPG, PNG o WebP y pesar como máximo 2 MB.');
+      setFileError('La imagen debe ser JPG, PNG o WebP y pesar como máximo 2 MB.');
       return;
     }
     setFile(selected || null);
     setError('');
   };
+  const discardFile = () => {
+    setFile(null);
+    setFileError('');
+    if (fileInput.current) fileInput.current.value = '';
+  };
   const submit = async (event) => {
     event.preventDefault();
-    if (pending.current) return;
+    if (pending.current || fileError) return;
     const year = Number(form.anio);
     let invalid = '';
     if (!form.titulo.trim()) invalid = 'El título es obligatorio.';
+    else if (form.titulo.trim().length > 150) invalid = 'El título no puede superar los 150 caracteres.';
     else if (!form.director.trim()) invalid = 'El director es obligatorio.';
+    else if (form.director.trim().length > 120) invalid = 'El director no puede superar los 120 caracteres.';
     else if (!Number.isInteger(year) || year < 1888 || year > new Date().getFullYear()) invalid = 'El año ingresado no es válido.';
     else if (!genres.some((genre) => String(genre.id_genero) === form.id_genero)) invalid = 'Seleccioná un género válido.';
     else if (!form.sinopsis.trim()) invalid = 'La sinopsis es obligatoria.';
@@ -106,7 +116,9 @@ function MovieDialog({ movie, genres, onClose, onSuccess }) {
         </select></label>
       </div>
       <label>Sinopsis<textarea name="sinopsis" rows="5" value={form.sinopsis} onChange={change} disabled={saving} /></label>
-      <label>Imagen<input name="imagen" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} disabled={saving} /></label>
+      <label>Imagen<input ref={fileInput} name="imagen" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} disabled={saving} /></label>
+      {(file || fileError) && <button className="admin-secondary-button" type="button" disabled={saving} onClick={discardFile}>Descartar selección</button>}
+      {fileError && <p className="admin-modal__error" role="alert">{fileError}</p>}
       {(preview || movie) && <div className="admin-movie-preview">
         <Poster path={preview || movie?.imagen} alt="Vista previa del póster" />
         <span>{file ? file.name : 'Imagen actual'}</span>
@@ -114,7 +126,7 @@ function MovieDialog({ movie, genres, onClose, onSuccess }) {
       {error && <p className="admin-modal__error" role="alert">{error}</p>}
       <footer className="admin-modal__footer">
         <button className="admin-secondary-button" type="button" disabled={saving} onClick={close}>Cancelar</button>
-        <button className="admin-primary-button" type="submit" disabled={saving}>
+        <button className="admin-primary-button" type="submit" disabled={saving || Boolean(fileError)}>
           {saving ? (movie ? 'Guardando...' : 'Creando...') : (movie ? 'Guardar cambios' : 'Crear película')}
         </button>
       </footer>
