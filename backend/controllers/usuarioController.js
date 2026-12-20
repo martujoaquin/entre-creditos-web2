@@ -1,5 +1,11 @@
 const { UniqueConstraintError } = require('sequelize');
 const { Usuario } = require('../models');
+const fs = require('fs/promises');
+const path = require('path');
+const { randomUUID } = require('crypto');
+const { tiposPermitidos, matchesImage } = require('../middleware/peliculaUpload');
+
+const avatarDirectory = path.resolve(__dirname, '../uploads/avatars');
 
 const camposPermitidos = ['nombre_completo', 'email', 'es_admin', 'activo'];
 
@@ -10,6 +16,9 @@ const normalizarEnteroBinario = (valor) => {
 };
 
 const normalizarNombreCompleto = (valor) => valor.replace(/\s+/gu, ' ').trim();
+const nombreValido = (nombre) => nombre.length >= 5 && nombre.length <= 100
+    && /^[\p{L}\s'-]+$/u.test(nombre) && nombre.split(' ').length >= 2
+    && nombre.split(' ').every((parte) => /\p{L}{2,}/u.test(parte));
 
 const obtenerUsuarios = async (req, res) => {
     try {
@@ -42,7 +51,7 @@ const actualizarUsuario = async (req, res) => {
         return res.status(400).json({ mensaje: 'Se recibieron campos no permitidos' });
     }
 
-    if (camposRecibidos.length === 0) {
+    if (camposRecibidos.length === 0 && !req.file) {
         return res.status(400).json({ mensaje: 'No se recibieron datos para actualizar' });
     }
 
@@ -55,12 +64,8 @@ const actualizarUsuario = async (req, res) => {
 
         cambios.nombre_completo = normalizarNombreCompleto(body.nombre_completo);
 
-        if (cambios.nombre_completo === '') {
-            return res.status(400).json({ mensaje: 'El nombre es obligatorio' });
-        }
-
-        if (cambios.nombre_completo.length > 100) {
-            return res.status(400).json({ mensaje: 'El nombre no puede superar los 100 caracteres' });
+        if (!nombreValido(cambios.nombre_completo)) {
+            return res.status(400).json({ mensaje: 'Ingresá un nombre y apellido válidos (5 a 100 caracteres)' });
         }
     }
 
@@ -69,7 +74,7 @@ const actualizarUsuario = async (req, res) => {
             return res.status(400).json({ mensaje: 'El email no es válido' });
         }
 
-        cambios.email = body.email.trim();
+        cambios.email = body.email.trim().toLowerCase();
 
         if (cambios.email === '' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cambios.email)) {
             return res.status(400).json({ mensaje: 'El email no es válido' });
@@ -86,6 +91,11 @@ const actualizarUsuario = async (req, res) => {
         }
     }
 
+    if (req.file && !matchesImage(req.file)) {
+        return res.status(400).json({ mensaje: 'El archivo no es una imagen válida' });
+    }
+
+    let writtenPath;
     try {
         const usuario = await Usuario.findByPk(id);
 
@@ -114,6 +124,15 @@ const actualizarUsuario = async (req, res) => {
             return res.status(400).json({ mensaje: 'No puede desactivar su propia cuenta' });
         }
 
+        if (req.file) {
+            const filename = `avatar_${randomUUID()}.${tiposPermitidos[req.file.mimetype]}`;
+            await fs.mkdir(avatarDirectory, { recursive: true });
+            const destination = path.join(avatarDirectory, filename);
+            await fs.writeFile(destination, req.file.buffer, { flag: 'wx' });
+            writtenPath = destination;
+            cambios.avatar = `uploads/avatars/${filename}`;
+        }
+
         await usuario.update(cambios);
 
         return res.json({
@@ -121,6 +140,7 @@ const actualizarUsuario = async (req, res) => {
             mensaje: 'Usuario actualizado correctamente'
         });
     } catch (error) {
+        if (writtenPath) await fs.unlink(writtenPath).catch(() => {});
         if (error instanceof UniqueConstraintError) {
             return res.status(400).json({ mensaje: 'El email ya está registrado' });
         }

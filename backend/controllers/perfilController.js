@@ -4,7 +4,7 @@ const fs = require('fs/promises');
 const path = require('path');
 const { randomUUID } = require('crypto');
 const { Usuario, Resena, Pelicula, Genero, ResenaCompartida } = require('../models');
-const { tiposPermitidos } = require('../middleware/peliculaUpload');
+const { tiposPermitidos, matchesImage } = require('../middleware/peliculaUpload');
 
 const avatarDirectory = path.resolve(__dirname, '../uploads/avatars');
 const publicUser = (user) => ({
@@ -21,14 +21,6 @@ const validName = (value) => value.length >= 5 && value.length <= 100
     && value.split(' ').every((part) => /\p{L}{2,}/u.test(part));
 const validPassword = (value) => value.length >= 8 && /[A-Z]/.test(value)
     && /[0-9]/.test(value) && /[^A-Za-z0-9]/.test(value);
-
-function matchesImage(file) {
-    const b = file.buffer;
-    if (file.mimetype === 'image/jpeg') return b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-    if (file.mimetype === 'image/png') return b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-    return file.mimetype === 'image/webp' && b.length >= 12
-        && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP';
-}
 
 const obtenerPerfil = async (req, res) => {
     const id = req.user.id_usuario;

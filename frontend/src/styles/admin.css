@@ -887,3 +887,57 @@
   .admin-movie-form-grid { grid-template-columns: 1fr; }
   .admin-movie-dialog .admin-modal__footer { flex-direction: column-reverse; }
 }
+
+/* Usuarios: tabla y medidas del componente administrativo original. */
+.admin-users { display: grid; min-width: 0; gap: 20px; }
+.admin-users__header h2 {
+  margin: 0;
+  color: #17181c;
+  font-family: var(--admin-editorial);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.08;
+}
+.admin-users__header p { margin: 8px 0 0; color: #5b6472; }
+.admin-users__table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+.admin-users__table { width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; }
+.admin-users__table th, .admin-users__table td { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; }
+.admin-users__table th { background: #f8f9fb; color: #5b6472; font-size: 13px; }
+.admin-users__table tr:last-child td { border-bottom: 0; }
+.admin-user-avatar {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eef0f4;
+}
+.admin-user-avatar--fallback { align-items: center; justify-content: center; color: #5b6472; font-weight: 800; }
+.admin-users__badge, .admin-users__self {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf7ef;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 800;
+}
+.admin-users__badge--secondary { background: #f1f2f4; color: #5b6472; }
+.admin-users__self { margin-left: 8px; background: #eef4ff; color: var(--color-primary); }
+.admin-users__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.admin-users__table th:last-child, .admin-users__table td:last-child { text-align: right; }
+.admin-users__preview { display: flex; align-items: center; gap: 12px; color: #5b6472; font-size: 14px; overflow-wrap: anywhere; }
+.admin-users__question, .admin-users__help { margin: 0; }
+.admin-users__help { color: #5b6472; }
+.admin-users-dialog { width: min(calc(100vw - 40px), 520px); }
+@media (max-width: 760px) {
+  .admin-users__header h2 { font-size: 32px; }
+  .admin-users-dialog .admin-modal__footer { flex-direction: column-reverse; }
+}

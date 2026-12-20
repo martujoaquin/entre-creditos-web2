@@ -40,3 +40,13 @@ export async function setMovieStatus(id, activo) {
   const { data } = await api.patch(`/peliculas/${id}`, { activo });
   return data;
 }
+
+export async function getAdminUsers() {
+  const { data } = await api.get('/usuarios');
+  return data.usuarios || [];
+}
+
+export async function updateAdminUser(id, values) {
+  const { data } = await api.patch(`/usuarios/${id}`, values);
+  return data;
+}
