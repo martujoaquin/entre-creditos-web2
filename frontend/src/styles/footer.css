@@ -55,6 +55,14 @@
   border-radius: 4px;
 }
 
+.footer--club .footer-inner {
+  align-items: center;
+}
+
+.footer--club .footer-nav {
+  gap: 10px;
+}
+
 .footer--admin {
   padding: 16px 36px;
   border-color: #e5e7eb;
@@ -96,6 +104,10 @@
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
+  }
+
+  .footer--club .footer-nav {
+    align-items: center;
   }
 
   .footer--admin {

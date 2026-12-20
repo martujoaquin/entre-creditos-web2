@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { resolveAvatar, DEFAULT_AVATAR } from '../services/clubApi';
 import { getProfile, saveProfile, changeProfilePassword } from '../services/profileApi';
 import { passwordFitsBcrypt, passwordBytesMessage } from '../utils/passwordBytes';
+import ClubLoading from '../components/ClubLoading';
 
 const normalizeName = (value) => (value || '').replace(/\s+/gu, ' ').trim();
 const validName = (value) => {
@@ -176,7 +177,7 @@ export default function ProfilePage() {
   const stats = profile?.estadisticas;
   return <section className="profile-page">
     <header className="profile-page__header"><p className="section-eyebrow">Tu lugar en el club</p><h1 className="section-title">Perfil</h1></header>
-    {loading ? <p className="profile-state">Cargando perfil...</p> : error ? <div className="profile-state profile-state--error" role="alert">
+    {loading ? <ClubLoading className="profile-state">Cargando perfil...</ClubLoading> : error ? <div className="profile-state profile-state--error" role="alert">
       <p>{error}</p><button className="btn-secondary" type="button" onClick={load}>Reintentar</button>
     </div> : user && stats && <>
       <article className="profile-card">

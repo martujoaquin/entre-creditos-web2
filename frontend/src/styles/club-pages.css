@@ -1,4 +1,27 @@
 /* React adaptation of Web I's Club page/component rules. */
+/* Mantiene el ancho del Club al aparecer o desaparecer el scroll del documento. */
+html:has(.app-layout > .club-navbar) {
+  scrollbar-gutter: stable;
+}
+
+/* Reserva espacio desde el inicio de la carga, aunque el indicador aún esté oculto. */
+.app-layout > .app-content:has(.club-loading) {
+  min-height: 100dvh;
+}
+
+.app-content.club-content-enter {
+  animation: club-content-enter 200ms ease-out;
+}
+
+@keyframes club-content-enter {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-content.club-content-enter { animation: none; }
+}
+
 .review--home .review-title a { color:inherit; text-decoration:none; }
 .review--home .review-title a:hover,.review--home .review-title a:focus-visible { color:var(--gold); }
 .review--home a.review-image__button { display:block; }

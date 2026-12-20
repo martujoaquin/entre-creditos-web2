@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { handleClubLinkClick } from '../utils/clubNavigation';
 
 export default function Footer({ variant = 'landing' }) {
   if (variant === 'admin') {
@@ -19,10 +20,10 @@ export default function Footer({ variant = 'landing' }) {
           <a href="#como-funciona">Cómo funciona</a>
           <a href="#ultimas-resenas">Últimas reseñas</a>
         </>}
-        {variant === 'auth' && <Link to="/">Volver al inicio</Link>}
         {variant === 'club' && <>
-          <Link to="/club/home">Inicio del Club</Link>
-          <Link to="/club/peliculas">Películas</Link>
+          <Link to="/club/home" onClick={handleClubLinkClick}>Inicio del Club</Link>
+          <Link to="/club/peliculas" onClick={handleClubLinkClick}>Películas</Link>
+          <Link to="/club/mis-resenas" onClick={handleClubLinkClick}>Mis reseñas</Link>
         </>}
       </nav>
       <div className="footer-note">

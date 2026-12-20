@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ReviewCard from '../components/ReviewCard';
+import ClubLoading from '../components/ClubLoading';
 import DeleteReviewDialog from '../components/DeleteReviewDialog';
 import ShareReviewDialog from '../components/ShareReviewDialog';
 import { deleteReview, getMyReviews } from '../services/clubApi';
@@ -23,7 +24,7 @@ export default function MyReviewsPage() {
     setReviews((items) => items.filter((item) => item.id_resena !== id));
   };
   return <section className="my-reviews-page"><header className="my-reviews-page__header"><p className="section-eyebrow">Tu archivo personal</p><h1 className="section-title">Mis reseñas</h1></header>
-    {loading ? <p>Cargando tus reseñas...</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={load}>Reintentar</button></div> : !reviews.length ?
+    {loading ? <ClubLoading className="my-reviews-page__state">Cargando tus reseñas...</ClubLoading> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={load}>Reintentar</button></div> : !reviews.length ?
       <div className="my-reviews-page__empty"><h2>Todavía no escribiste ninguna reseña</h2><p>Cuando publiques tu primera reseña aparecerá acá.</p><Link className="btn-secondary" to="/club/peliculas">Explorar películas</Link></div> :
       <div className="my-reviews-list">{reviews.map((review) => <article className="my-review" key={review.id_resena}><ReviewCard review={review} variant="my-reviews" isOwnReview onDelete={setDeleteId} onShare={setShareId} /></article>)}
       </div>}

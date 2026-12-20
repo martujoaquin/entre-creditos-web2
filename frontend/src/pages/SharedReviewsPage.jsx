@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ReviewCard from '../components/ReviewCard';
+import ClubLoading from '../components/ClubLoading';
 import { getSharedReviews, resolveImage } from '../services/clubApi';
 
 function SenderAvatar({ sender }) {
@@ -34,7 +35,7 @@ export default function SharedReviewsPage() {
       <h1 className="section-title">Compartidas conmigo</h1>
       <p>Reseñas que otros miembros eligieron especialmente para vos.</p>
     </header>
-    {loading ? <p className="shared-page__state">Cargando reseñas compartidas...</p> : error ?
+    {loading ? <ClubLoading className="shared-page__state">Cargando reseñas compartidas...</ClubLoading> : error ?
       <div className="shared-page__state" role="alert"><p>{error}</p><button type="button" onClick={load}>Reintentar</button></div> : !items.length ?
       <div className="shared-page__empty"><h2>Todavía no compartieron reseñas con vos</h2><p>Cuando otro miembro quiera recomendarte una reseña, va a aparecer acá.</p><Link to="/club/home">Explorar reseñas</Link></div> :
       <div className="shared-reviews" aria-label="Reseñas compartidas conmigo">{items.filter((item) => item.resena).map((item) =>
