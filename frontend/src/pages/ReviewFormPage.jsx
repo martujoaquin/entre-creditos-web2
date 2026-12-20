@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -14,17 +14,34 @@ const schema = yup.object({
 
 export default function ReviewFormPage() {
   const { idPelicula, idResena } = useParams();
+  // Cada recurso tiene su propio formulario, incluso si Router reutiliza la página.
+  return <ReviewForm key={`${idPelicula ? 'new' : 'edit'}:${idPelicula || idResena}`} idPelicula={idPelicula} idResena={idResena} />;
+}
+
+function ReviewForm({ idPelicula, idResena }) {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { user } = useAuth();
   const [movie, setMovie] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const mounted = useRef(false);
   const { register, reset, trigger, watch, handleSubmit, formState: { errors, isSubmitting, isValid } } = useForm({ mode: 'onChange', resolver: yupResolver(schema), defaultValues: { puntuacion: '', frase_destacada: '', contenido: '' } });
   useEffect(() => {
     let active = true;
+    mounted.current = true;
+    setLoading(true);
+    setMovie(null);
+    setError('');
+    reset({ puntuacion: '', frase_destacada: '', contenido: '' });
     async function load() {
       try {
+        if (!/^[1-9]\d*$/.test(idPelicula || idResena || '') || !Number.isSafeInteger(Number(idPelicula || idResena))) {
+          throw new Error('Identificador inválido.');
+        }
         const review = idResena ? await getReview(idResena) : null;
+        if (!active) return;
+        if (idResena && (!review || String(review.id_resena) !== idResena)) throw new Error('Reseña no disponible.');
         const userId = user?.id_usuario ?? user?.id;
         if (review && String(review.id_usuario) !== String(userId)) throw new Error('Sin permisos');
         if (review?.pelicula?.activo != null && Number(review.pelicula.activo) === 0) {
@@ -33,6 +50,7 @@ export default function ReviewFormPage() {
         }
         if (!idResena) {
           const reviews = await getMovieReviews(idPelicula);
+          if (!active) return;
           if (reviews.some((item) => String(item.id_usuario ?? item.autor?.id_usuario) === String(userId))) {
             if (active) navigate(`/club/peliculas/${idPelicula}`, { replace: true });
             return;
@@ -42,30 +60,36 @@ export default function ReviewFormPage() {
         const found = movies.find((item) => String(item.id_pelicula) === String(review?.id_pelicula ?? idPelicula));
         if (!active) return;
         if (!found) throw new Error('Película no disponible.');
-        setMovie(found);
         if (review) {
           reset({ puntuacion: String(review.puntuacion), frase_destacada: review.frase_destacada || '', contenido: review.contenido });
           await trigger();
         }
+        if (!active) return;
+        setMovie(found);
       } catch (err) { if (active) setError(err.response?.data?.mensaje || 'No se pudo cargar la reseña o película.'); }
       finally { if (active) setLoading(false); }
     }
     load();
-    return () => { active = false; };
+    return () => { active = false; mounted.current = false; };
   }, [idPelicula, idResena, reset, trigger, navigate, user]);
+  const moviePath = movie ? `/club/peliculas/${movie.id_pelicula}` : null;
+  // El detalle solo es un origen válido si pertenece a la película cargada.
+  const back = idResena
+    ? (state?.returnTo === moviePath && moviePath ? moviePath : '/club/mis-resenas')
+    : moviePath;
   const submit = async (values) => {
+    if (loading || !movie || !mounted.current) return;
     setError('');
     try {
       if (idResena) await updateReview(idResena, values);
       else await createReview({ ...values, id_pelicula: Number(movie.id_pelicula) });
-      navigate(`/club/peliculas/${movie.id_pelicula}`);
-    } catch (err) { setError(err.response?.data?.mensaje || 'No se pudo guardar la reseña.'); }
+      if (mounted.current) navigate(back);
+    } catch (err) { if (mounted.current) setError(err.response?.data?.mensaje || 'No se pudo guardar la reseña.'); }
   };
   if (loading) return <p>Cargando película...</p>;
   if (!movie) return <div><p role="alert">{error}</p><Link className="review-back-link" to="/club/mis-resenas">Volver a mis reseñas</Link></div>;
-  const back = `/club/peliculas/${movie.id_pelicula}`;
   return <section className="new-review-page">
-    <Link className="review-back-link" to={back}>← Volver a la película</Link>
+    <Link className="review-back-link" to={back}>← {back === '/club/mis-resenas' ? 'Volver a mis reseñas' : 'Volver a la película'}</Link>
     <article className="new-review-card">
       <header className="new-review-header"><p className="section-eyebrow">{idResena ? 'Editar reseña' : 'Nueva reseña'}</p>
         <div className="movie-context"><img src={resolveImage(movie.imagen)} alt={`Póster de ${movie.titulo}`} /><div><h1>{movie.titulo}</h1><p>{movie.director} · {movie.anio}</p></div></div>

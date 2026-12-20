@@ -4,7 +4,7 @@ import { DEFAULT_AVATAR, DEFAULT_POSTER, resolveAvatar, resolveImage } from '../
 
 const AVATAR_FALLBACK = DEFAULT_AVATAR;
 
-export default function ReviewCard({ review, variant = 'home', isOwnReview = false, onDelete, onShare }) {
+export default function ReviewCard({ review, variant = 'home', isOwnReview = false, onDelete, onShare, editReturnTo }) {
   const [expanded, setExpanded] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [archiveVisible, setArchiveVisible] = useState(false);
@@ -24,6 +24,12 @@ export default function ReviewCard({ review, variant = 'home', isOwnReview = fal
   const avatar = author.avatarUrl || author.avatar || author.imagen;
   const movieId = movie.id_pelicula || movie.id || review.id_pelicula;
   const movieRoute = movieId ? `/club/peliculas/${movieId}` : null;
+  const actions = [];
+  if (isOwnReview && onDelete) {
+    if (!archived) actions.push({ name: 'edit', content: <Link to={`/club/resenas/editar/${review.id_resena}`} state={editReturnTo ? { returnTo: editReturnTo } : undefined}>Editar</Link> });
+    actions.push({ name: 'delete', content: <button type="button" onClick={() => onDelete(review.id_resena)}>Eliminar</button> });
+  }
+  if (onShare && !archived) actions.push({ name: 'share', content: <button type="button" onClick={() => onShare(review.id_resena ?? review.id)}>Compartir</button> });
   const poster = <img src={resolveImage(movie.imageUrl || movie.imagen)} alt={`Póster de ${movie.title || movie.titulo || 'la película'}`} onError={(event) => { if (event.currentTarget.src !== DEFAULT_POSTER) event.currentTarget.src = DEFAULT_POSTER; }} />;
   return <article className={`review review--${variant} club-review-card club-review-card--${variant}${isOwnReview ? ' club-review-card--own' : ''}`}>
     {!compact && variant !== 'my-reviews' && <div className="review-image">{(variant === 'home' || variant === 'general') && movieRoute ? <Link className="review-image__button" to={movieRoute}>{poster}</Link> : <div className="review-image__button">{poster}</div>}</div>}
@@ -52,9 +58,10 @@ export default function ReviewCard({ review, variant = 'home', isOwnReview = fal
         {canExpand && <div className="review-expand-slot"><button className="review-expand-button" type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>{expanded ? 'Mostrar menos' : 'Ver reseña completa'}</button></div>}
       </>}
       {variant !== 'my-reviews' && <footer className="review-footer"><div className="review-author">{!avatarFailed ? <img src={resolveAvatar(avatar)} alt={`Avatar de ${authorName}`} onError={(event) => { if (event.currentTarget.getAttribute('src') !== AVATAR_FALLBACK) { event.currentTarget.src = AVATAR_FALLBACK; } else { setAvatarFailed(true); } }} /> : <span aria-hidden="true">{authorName.charAt(0).toUpperCase()}</span>}<p>{authorName}</p></div>{date && <time dateTime={dateValue}>{date}</time>}</footer>}
-      {(isOwnReview && onDelete || onShare && !archived) && <div className="review-actions" aria-label="Acciones de reseña">
-        {isOwnReview && onDelete && <>{!archived && <Link to={`/club/resenas/editar/${review.id_resena}`}>Editar</Link>}<button type="button" onClick={() => onDelete(review.id_resena)}>Eliminar</button></>}
-        {onShare && !archived && <button type="button" onClick={() => onShare(review.id_resena ?? review.id)}>Compartir</button>}
+      {actions.length > 0 && <div className="review-actions" aria-label="Acciones de reseña">
+        {actions.map(({ name, content }, index) => <span className="review-action" key={name}>
+          {index > 0 && <span className="review-action__separator" aria-hidden="true">·</span>}{content}
+        </span>)}
       </div>}
     </div>
   </article>;

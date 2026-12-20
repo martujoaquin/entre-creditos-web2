@@ -57,7 +57,7 @@ export default function MovieDetailPage() {
     <section className="reviews-section" aria-labelledby="reviews-title">
       <p className="section-eyebrow">Conversaciones</p><h2 id="reviews-title">Reseñas del Club</h2>
       {ownReviews.length === 0 && userId != null && <Link className="write-review-button" aria-label="Escribir reseña" title="Escribir reseña" to={`/club/resenas/nueva/${id}`}>+</Link>}
-      {ownReviews.map((review) => <div className="own-review-block" key={review.id_resena}><ReviewCard review={review} variant="movie-detail" isOwnReview onDelete={setDeleteId} onShare={setShareId} /></div>)}
+      {ownReviews.map((review) => <div className="own-review-block" key={review.id_resena}><ReviewCard review={review} variant="movie-detail" isOwnReview editReturnTo={`/club/peliculas/${movie.id_pelicula}`} onDelete={setDeleteId} onShare={setShareId} /></div>)}
       {otherReviews.length > 0 && <div className="reviews-columns" aria-label="Reseñas de otros miembros"><div className="reviews-column">{leftReviews.map((review) => <ReviewCard key={review.id_resena} review={review} variant="movie-detail" onShare={setShareId} />)}</div><div className="reviews-column">{rightReviews.map((review) => <ReviewCard key={review.id_resena} review={review} variant="movie-detail" onShare={setShareId} />)}</div></div>}
       {!reviews.length && <p>Todavía no hay reseñas para esta película.</p>}
     </section>
