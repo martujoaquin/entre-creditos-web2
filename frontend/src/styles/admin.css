@@ -158,9 +158,46 @@
   padding: 34px 36px;
 }
 
-.admin-menu-button,
-.admin-backdrop {
+.admin-backdrop,
+.admin-sidebar__close {
   display: none;
+}
+
+.admin-menu-button {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #d6d9df;
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.admin-menu-button span {
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: #17181c;
+}
+
+.admin-menu-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (width > 860px) {
+  .admin-shell--sidebar-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-shell--sidebar-hidden .admin-sidebar {
+    display: none;
+  }
 }
 
 @media (max-width: 860px) {
@@ -179,6 +216,35 @@
 
   .admin-sidebar--open {
     transform: translateX(0);
+  }
+
+  .admin-sidebar .admin-brand {
+    width: calc(100% - 36px);
+  }
+
+  .admin-sidebar .admin-brand img {
+    max-width: 100%;
+  }
+
+  .admin-sidebar__close {
+    position: absolute;
+    top: 18px;
+    right: 12px;
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .admin-sidebar__close:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   .admin-backdrop {
@@ -204,27 +270,6 @@
   .admin-user {
     margin-left: 0;
     justify-self: end;
-  }
-
-  .admin-menu-button {
-    display: inline-flex;
-    width: 40px;
-    height: 40px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    border: 1px solid #d6d9df;
-    border-radius: 8px;
-    background: #ffffff;
-    cursor: pointer;
-  }
-
-  .admin-menu-button span {
-    width: 18px;
-    height: 2px;
-    border-radius: 999px;
-    background: #17181c;
   }
 
   .admin-user__name {
