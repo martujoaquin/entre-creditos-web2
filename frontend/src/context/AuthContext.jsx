@@ -47,9 +47,16 @@ export function AuthProvider({ children }) {
     };
     window.addEventListener('entre-creditos:session-invalid', invalidSession);
     window.addEventListener('entre-creditos:admin-denied', adminDenied);
+    const passwordRequired = () => {
+      userRevision.current += 1;
+      pendingUser.current = null;
+      setUser((previous) => previous ? { ...previous, debe_cambiar_password: true } : previous);
+    };
+    window.addEventListener('entre-creditos:password-required', passwordRequired);
     return () => {
       window.removeEventListener('entre-creditos:session-invalid', invalidSession);
       window.removeEventListener('entre-creditos:admin-denied', adminDenied);
+      window.removeEventListener('entre-creditos:password-required', passwordRequired);
     };
   }, [logout, refreshUser]);
 
@@ -77,9 +84,18 @@ export function AuthProvider({ children }) {
     return data.usuario;
   };
 
+  const replaceSession = useCallback((newToken) => {
+    if (typeof newToken !== 'string' || !newToken) throw new Error('No se recibió una sesión válida.');
+    userRevision.current += 1;
+    pendingUser.current = null;
+    sessionStorage.setItem(TOKEN_KEY, newToken);
+    setUser((previous) => previous ? { ...previous, debe_cambiar_password: false } : previous);
+    setToken(newToken);
+  }, []);
+
   const value = useMemo(() => ({
-    token, user, loading, login, logout, refreshUser, isAdmin: user?.es_admin === 1
-  }), [token, user, loading, logout, refreshUser]);
+    token, user, loading, login, logout, refreshUser, replaceSession, isAdmin: user?.es_admin === 1
+  }), [token, user, loading, logout, refreshUser, replaceSession]);
 
   return <AuthContext.Provider value={value}>
     {restoreError && token && !user && !loading

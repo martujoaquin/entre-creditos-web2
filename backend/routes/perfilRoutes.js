@@ -6,9 +6,8 @@ const { obtenerPerfil, actualizarPerfil, cambiarPassword } = require('../control
 
 const router = express.Router();
 
-router.use(authMiddleware);
-router.get('/', obtenerPerfil);
-router.patch('/', (req, res, next) => {
+router.get('/', authMiddleware, obtenerPerfil);
+router.patch('/', authMiddleware, (req, res, next) => {
     upload.single('avatar')(req, res, (error) => {
         if (!error) return next();
         const message = error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE'
@@ -17,6 +16,6 @@ router.patch('/', (req, res, next) => {
         return res.status(400).json({ success: false, mensaje: message });
     });
 }, actualizarPerfil);
-router.patch('/password', cambiarPassword);
+router.patch('/password', authMiddleware.soloSesion, cambiarPassword);
 
 module.exports = router;

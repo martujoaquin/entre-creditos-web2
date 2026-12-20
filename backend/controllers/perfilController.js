@@ -6,6 +6,7 @@ const { randomUUID } = require('crypto');
 const { Usuario, Resena, Pelicula, Genero, ResenaCompartida } = require('../models');
 const { tiposPermitidos, matchesImage } = require('../middleware/peliculaUpload');
 const { eliminarImagenSinReferencias } = require('../utils/eliminarImagenSinReferencias');
+const { emitirToken } = require('../utils/sesionJwt');
 
 const avatarDirectory = path.resolve(__dirname, '../uploads/avatars');
 const publicUser = (user) => ({
@@ -94,20 +95,39 @@ const actualizarPerfil = async (req, res) => {
 };
 
 const cambiarPassword = async (req, res) => {
-    const { password_actual: actual, password_nueva: nueva } = req.body || {};
-    if (typeof actual !== 'string' || typeof nueva !== 'string' || !actual || !nueva) {
+    res.set('Cache-Control', 'no-store');
+    const { password_actual: actual, password_nueva: nueva, confirm_password: confirmacion } = req.body || {};
+    const obligatorio = Boolean(req.user.debe_cambiar_password);
+    if (typeof nueva !== 'string' || !nueva || (!obligatorio && (typeof actual !== 'string' || !actual))) {
         return fail(res, 400, 'Completá los campos de contraseña.');
+    }
+    if ((obligatorio || confirmacion !== undefined) && nueva !== confirmacion) {
+        return fail(res, 400, 'Las contraseñas no coinciden.');
     }
     if (Buffer.byteLength(nueva, 'utf8') > 72) return fail(res, 400, 'La contraseña no puede superar los 72 bytes en UTF-8.');
     if (!validPassword(nueva)) return fail(res, 400, 'La nueva contraseña no cumple los requisitos de seguridad.');
     try {
-        const user = await Usuario.findByPk(req.user.id_usuario, { attributes: ['id_usuario', 'password_hash'] });
+        const user = await Usuario.findByPk(req.user.id_usuario, {
+            attributes: ['id_usuario', 'password_hash', 'es_admin', 'activo', 'version_sesion', 'debe_cambiar_password']
+        });
         if (!user) return fail(res, 404, 'No encontramos tu perfil.');
+        if (user.activo !== 1 || user.version_sesion !== req.user.version_sesion) {
+            return fail(res, 401, 'La sesión ya no es válida.');
+        }
+        if (user.version_sesion >= 4294967295) return fail(res, 409, 'No se pudo actualizar la sesión.');
         const hash = user.password_hash.replace(/^\$2y\$/, '$2b$');
-        if (!await bcrypt.compare(actual, hash)) return fail(res, 400, 'La contraseña actual es incorrecta.');
+        if (!obligatorio && !await bcrypt.compare(actual, hash)) return fail(res, 400, 'La contraseña actual es incorrecta.');
         if (await bcrypt.compare(nueva, hash)) return fail(res, 400, 'La nueva contraseña debe ser distinta a la actual.');
-        await user.update({ password_hash: await bcrypt.hash(nueva, 12) });
-        return res.json({ success: true, mensaje: 'Contraseña actualizada correctamente.' });
+        const version = user.version_sesion + 1;
+        const nuevoHash = await bcrypt.hash(nueva, 12);
+        const token = emitirToken({ id_usuario: user.id_usuario, es_admin: user.es_admin, version_sesion: version });
+        const [actualizados] = await Usuario.update({
+            password_hash: nuevoHash,
+            debe_cambiar_password: 0,
+            version_sesion: version
+        }, { where: { id_usuario: user.id_usuario, version_sesion: user.version_sesion, activo: 1 } });
+        if (actualizados !== 1) return fail(res, 409, 'La cuenta cambió. Intentá nuevamente.');
+        return res.json({ success: true, mensaje: 'Contraseña actualizada correctamente.', token });
     } catch {
         return fail(res, 500, 'No pudimos actualizar la contraseña.');
     }

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useAuth } from '../context/AuthContext';
 import { resolveAvatar, DEFAULT_AVATAR } from '../services/clubApi';
 import { getProfile, saveProfile, changeProfilePassword } from '../services/profileApi';
-import { passwordFitsBcrypt, passwordBytesMessage } from '../utils/passwordBytes';
+import { passwordRequirements as requirements, newPasswordSchema, confirmationSchema } from '../utils/passwordRules';
 import ClubLoading from '../components/ClubLoading';
 
 const normalizeName = (value) => (value || '').replace(/\s+/gu, ' ').trim();
@@ -16,20 +16,12 @@ const validName = (value) => {
   return name.length >= 5 && name.length <= 100 && /^[\p{L}\s'-]+$/u.test(name)
     && parts.length >= 2 && parts.every((part) => /\p{L}{2,}/u.test(part));
 };
-const requirements = [
-  ['Mínimo 8 caracteres', (v) => v.length >= 8],
-  ['Al menos una mayúscula', (v) => /[A-Z]/.test(v)],
-  ['Al menos un número', (v) => /[0-9]/.test(v)],
-  ['Al menos un símbolo', (v) => /[^A-Za-z0-9]/.test(v)]
-];
 const nameSchema = yup.object({ nombre: yup.string().required('El nombre completo es obligatorio.').test('name', 'Ingresá un nombre y apellido válidos.', validName) });
 const passwordSchema = yup.object({
   actual: yup.string().required('Ingresá la contraseña actual.'),
-  nueva: yup.string().required('Ingresá la nueva contraseña.')
-    .test('utf8-bytes', passwordBytesMessage, passwordFitsBcrypt)
-    .test('secure', 'La nueva contraseña no cumple los requisitos de seguridad.', (v) => requirements.every(([, test]) => test(v || '')))
+  nueva: newPasswordSchema
     .test('different', 'La nueva contraseña debe ser distinta a la actual.', function (v) { return v !== this.parent.actual; }),
-  confirmacion: yup.string().required('Confirmá la nueva contraseña.').oneOf([yup.ref('nueva')], 'Las contraseñas nuevas no coinciden.')
+  confirmacion: confirmationSchema
 });
 const allowedImages = ['image/jpeg', 'image/png', 'image/webp'];
 const defaultAvatar = DEFAULT_AVATAR;
@@ -119,13 +111,21 @@ function ProfileEditor({ user, onCancel, onSaved }) {
 }
 
 function PasswordEditor() {
+  const { replaceSession, logout } = useAuth();
+  const navigate = useNavigate();
   const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting } } = useForm({ resolver: yupResolver(passwordSchema) });
   const [notice, setNotice] = useState(null);
   const value = watch('nueva') || '';
   const submit = async (values) => {
     setNotice(null);
     try {
-      await changeProfilePassword(values);
+      const data = await changeProfilePassword(values);
+      if (!data.token) {
+        logout();
+        navigate('/login?password=actualizada', { replace: true });
+        return;
+      }
+      replaceSession(data.token);
       reset();
       setNotice({ success: true, text: 'Contraseña actualizada correctamente.' });
     } catch (err) { setNotice({ success: false, text: message(err, 'No pudimos actualizar la contraseña.') }); }

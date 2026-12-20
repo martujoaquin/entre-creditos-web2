@@ -16,7 +16,16 @@ export async function saveProfile(name, avatar) {
 export async function changeProfilePassword(values) {
   const { data } = await api.patch('/perfil/password', {
     password_actual: values.actual,
-    password_nueva: values.nueva
+    password_nueva: values.nueva,
+    confirm_password: values.confirmacion
   });
-  return data.mensaje;
+  return data;
+}
+
+export async function setRequiredPassword(values) {
+  const { data } = await api.patch('/perfil/password', {
+    password_nueva: values.nueva,
+    confirm_password: values.confirmacion
+  });
+  return data;
 }

@@ -6,6 +6,6 @@ const router = express.Router();
 
 router.post('/register', registrar);
 router.post('/login', login);
-router.get('/me', authMiddleware, me);
+router.get('/me', authMiddleware.soloSesion, me);
 
 module.exports = router;

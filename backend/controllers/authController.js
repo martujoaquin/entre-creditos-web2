@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const { emitirToken } = require('../utils/sesionJwt');
 const { UniqueConstraintError } = require('sequelize');
 const { Usuario } = require('../models');
 
@@ -206,16 +206,7 @@ const login = async (req, res) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id_usuario: usuario.id_usuario,
-                es_admin: usuario.es_admin
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: process.env.JWT_EXPIRES_IN
-            }
-        );
+        const token = emitirToken(usuario);
 
         return res.json({
             success: true,
@@ -226,6 +217,7 @@ const login = async (req, res) => {
                 nombre_completo: usuario.nombre_completo,
                 email: usuario.email,
                 es_admin: usuario.es_admin,
+                debe_cambiar_password: Boolean(usuario.debe_cambiar_password),
                 avatar: usuario.avatar,
                 fecha_registro: usuario.fecha_registro
             }
@@ -239,9 +231,10 @@ const login = async (req, res) => {
 };
 
 const me = async (req, res) => {
+    const { version_sesion, ...usuario } = req.user.get({ plain: true });
     return res.json({
         success: true,
-        usuario: req.user
+        usuario
     });
 };
 

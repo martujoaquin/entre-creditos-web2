@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { PublicOnly, RequireAdmin, RequireAuth } from './components/RouteGuards';
+import { PublicOnly, RedirectPendingPassword, RequireAdmin, RequireAuth, RequirePasswordChange } from './components/RouteGuards';
 import LandingLayout from './layouts/LandingLayout';
 import AuthLayout from './layouts/AuthLayout';
 import ClubLayout from './layouts/ClubLayout';
@@ -21,11 +21,13 @@ import ReviewFormPage from './pages/ReviewFormPage';
 import MyReviewsPage from './pages/MyReviewsPage';
 import SharedReviewsPage from './pages/SharedReviewsPage';
 import ProfilePage from './pages/ProfilePage';
+import RequiredPasswordPage from './pages/RequiredPasswordPage';
 
 function App() {
   return <AuthProvider><BrowserRouter><Routes>
-    <Route element={<LandingLayout />}><Route path="/" element={<LandingPage />} /></Route>
+    <Route element={<RedirectPendingPassword />}><Route element={<LandingLayout />}><Route path="/" element={<LandingPage />} /></Route></Route>
     <Route element={<PublicOnly />}><Route element={<AuthLayout />}><Route path="/login" element={<LoginPage />} /><Route path="/register" element={<RegisterPage />} /></Route></Route>
+    <Route element={<RequirePasswordChange />}><Route element={<AuthLayout />}><Route path="/establecer-contrasena" element={<RequiredPasswordPage />} /></Route></Route>
     <Route element={<RequireAuth />}><Route path="/club" element={<ClubLayout />}><Route index element={<Navigate to="home" replace />} /><Route path="home" element={<ClubHomePage />} /><Route path="peliculas" element={<MoviesPage />} /><Route path="peliculas/:id" element={<MovieDetailPage />} /><Route path="resenas/nueva/:idPelicula" element={<ReviewFormPage />} /><Route path="resenas/editar/:idResena" element={<ReviewFormPage />} /><Route path="mis-resenas" element={<MyReviewsPage />} /><Route path="compartidas" element={<SharedReviewsPage />} /><Route path="perfil" element={<ProfilePage />} /></Route></Route>
     <Route element={<RequireAdmin />}><Route path="/admin" element={<AdminLayout />}><Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<AdminDashboardPage />} /><Route path="usuarios" element={<AdminUsersPage />} /><Route path="peliculas" element={<AdminMoviesPage />} /><Route path="generos" element={<AdminGenresPage />} /><Route path="resenas" element={<AdminReviewsPage />} /></Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />

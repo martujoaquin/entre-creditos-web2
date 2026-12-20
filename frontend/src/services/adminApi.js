@@ -51,6 +51,14 @@ export async function updateAdminUser(id, values) {
   return data;
 }
 
+export async function resetAdminUserPassword(id) {
+  const { data } = await api.post(`/usuarios/${id}/restablecer-password`);
+  if (!data.success || typeof data.password_temporal !== 'string' || !data.password_temporal) {
+    throw new Error('No recibimos la contraseña temporal.');
+  }
+  return data.password_temporal;
+}
+
 export async function getAdminReviews() {
   const { data } = await api.get('/resenas/admin');
   return data.resenas || [];

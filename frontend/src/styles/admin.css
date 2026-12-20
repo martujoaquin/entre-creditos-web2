@@ -981,6 +981,18 @@
 .admin-users__preview { display: flex; align-items: center; gap: 12px; color: #5b6472; font-size: 14px; overflow-wrap: anywhere; }
 .admin-users__question, .admin-users__help { margin: 0; }
 .admin-users__help { color: #5b6472; }
+.admin-users__temporary {
+  display: block;
+  padding: 12px;
+  border: 1px solid #d6d9df;
+  border-radius: 8px;
+  background: #f8f9fb;
+  color: #242832;
+  font-family: monospace;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 .admin-users-dialog { width: min(calc(100vw - 40px), 520px); }
 @media (max-width: 760px) {
   .admin-users__header h2 { font-size: 32px; }

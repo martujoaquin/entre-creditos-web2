@@ -35,6 +35,16 @@ const Usuario = sequelize.define('Usuario', {
         allowNull: false,
         defaultValue: 1
     },
+    debe_cambiar_password: {
+        type: DataTypes.TINYINT,
+        allowNull: false,
+        defaultValue: 0
+    },
+    version_sesion: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: false,
+        defaultValue: 0
+    },
     fecha_registro: {
         type: DataTypes.DATE,
         allowNull: false,

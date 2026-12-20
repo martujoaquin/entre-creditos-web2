@@ -2,13 +2,69 @@ const { UniqueConstraintError } = require('sequelize');
 const { Usuario } = require('../models');
 const fs = require('fs/promises');
 const path = require('path');
-const { randomUUID } = require('crypto');
+const { randomUUID, randomBytes } = require('crypto');
+const bcrypt = require('bcryptjs');
 const { tiposPermitidos, matchesImage } = require('../middleware/peliculaUpload');
 const { eliminarImagenSinReferencias } = require('../utils/eliminarImagenSinReferencias');
 
 const avatarDirectory = path.resolve(__dirname, '../uploads/avatars');
 
 const camposPermitidos = ['nombre_completo', 'email', 'es_admin', 'activo'];
+const restablecimientos = new Map();
+const esperaRestablecimiento = 60_000;
+
+const restablecerPassword = async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id) || id > 4294967295) {
+        return res.status(404).json({ success: false, mensaje: 'El usuario no existe' });
+    }
+    if (id === req.user.id_usuario) {
+        return res.status(400).json({ success: false, mensaje: 'No podés restablecer tu propia contraseña' });
+    }
+
+    const anterior = restablecimientos.get(id);
+    if (anterior && anterior > Date.now()) {
+        return res.status(429).json({ success: false, mensaje: 'Esperá antes de repetir el restablecimiento' });
+    }
+    // Reservar antes del primer await también bloquea solicitudes paralelas en este proceso.
+    restablecimientos.set(id, Infinity);
+    let confirmado = false;
+    try {
+        const usuario = await Usuario.findByPk(id, { attributes: ['id_usuario', 'version_sesion'] });
+        if (!usuario) {
+            return res.status(404).json({ success: false, mensaje: 'El usuario no existe' });
+        }
+        if (usuario.version_sesion >= 4294967295) {
+            return res.status(409).json({ success: false, mensaje: 'No se pudo restablecer la sesión' });
+        }
+        const temporal = 'Aa1!' + randomBytes(18).toString('base64url');
+        const hash = await bcrypt.hash(temporal, 12);
+        const [actualizados] = await Usuario.update({
+            password_hash: hash,
+            debe_cambiar_password: 1,
+            version_sesion: usuario.version_sesion + 1
+        }, { where: { id_usuario: id, version_sesion: usuario.version_sesion } });
+        if (actualizados !== 1) {
+            return res.status(409).json({ success: false, mensaje: 'La cuenta cambió. Intentá nuevamente.' });
+        }
+        confirmado = true;
+        return res.json({ success: true, password_temporal: temporal });
+    } catch {
+        return res.status(500).json({ success: false, mensaje: 'No se pudo restablecer la contraseña' });
+    } finally {
+        if (confirmado) {
+            const vence = Date.now() + esperaRestablecimiento;
+            restablecimientos.set(id, vence);
+            const limpieza = setTimeout(() => {
+                if (restablecimientos.get(id) === vence) restablecimientos.delete(id);
+            }, esperaRestablecimiento);
+            limpieza.unref();
+        } else {
+            restablecimientos.delete(id);
+        }
+    }
+};
 
 const normalizarEnteroBinario = (valor) => {
     if (valor === 0 || valor === 1) return valor;
@@ -156,5 +212,6 @@ const actualizarUsuario = async (req, res) => {
 
 module.exports = {
     obtenerUsuarios,
-    actualizarUsuario
+    actualizarUsuario,
+    restablecerPassword
 };
