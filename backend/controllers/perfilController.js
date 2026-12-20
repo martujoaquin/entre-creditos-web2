@@ -5,6 +5,7 @@ const path = require('path');
 const { randomUUID } = require('crypto');
 const { Usuario, Resena, Pelicula, Genero, ResenaCompartida } = require('../models');
 const { tiposPermitidos, matchesImage } = require('../middleware/peliculaUpload');
+const { eliminarImagenSinReferencias } = require('../utils/eliminarImagenSinReferencias');
 
 const avatarDirectory = path.resolve(__dirname, '../uploads/avatars');
 const publicUser = (user) => ({
@@ -64,7 +65,8 @@ const actualizarPerfil = async (req, res) => {
     const nombre = normalizeName(value);
     if (!validName(nombre)) return fail(res, 400, 'Ingresá un nombre y apellido válidos (5 a 100 caracteres).');
     if (req.file && !matchesImage(req.file)) return fail(res, 400, 'El archivo no es una imagen válida.');
-    let writtenPath;
+    let rutaNueva;
+    let guardado = false;
     try {
         const changes = { nombre_completo: nombre };
         if (req.file) {
@@ -72,18 +74,21 @@ const actualizarPerfil = async (req, res) => {
             await fs.mkdir(avatarDirectory, { recursive: true });
             const destination = path.join(avatarDirectory, filename);
             await fs.writeFile(destination, req.file.buffer, { flag: 'wx' });
-            writtenPath = destination;
-            changes.avatar = `uploads/avatars/${filename}`;
+            rutaNueva = `uploads/avatars/${filename}`;
+            changes.avatar = rutaNueva;
         }
         const user = await Usuario.findByPk(req.user.id_usuario);
         if (!user) {
-            if (writtenPath) await fs.unlink(writtenPath).catch(() => {});
+            if (rutaNueva) await eliminarImagenSinReferencias(rutaNueva);
             return fail(res, 404, 'No encontramos tu perfil.');
         }
+        const avatarAnterior = user.avatar;
         await user.update(changes);
+        guardado = true;
+        if (rutaNueva) await eliminarImagenSinReferencias(avatarAnterior);
         return res.json({ success: true, usuario: publicUser(user) });
     } catch {
-        if (writtenPath) await fs.unlink(writtenPath).catch(() => {});
+        if (rutaNueva && !guardado) await eliminarImagenSinReferencias(rutaNueva);
         return fail(res, 500, 'No pudimos guardar los cambios.');
     }
 };

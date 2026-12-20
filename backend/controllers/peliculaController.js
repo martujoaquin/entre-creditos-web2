@@ -3,6 +3,7 @@ const { Pelicula, Genero } = require('../models');
 const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
+const { eliminarImagenSinReferencias } = require('../utils/eliminarImagenSinReferencias');
 
 const incluirGenero = {
     model: Genero,
@@ -40,12 +41,7 @@ const guardarImagen = async (file) => {
     const nombre = `pelicula_${crypto.randomBytes(8).toString('hex')}.${extension}`;
     await fs.mkdir(directorioImagenes, { recursive: true });
     await fs.writeFile(path.join(directorioImagenes, nombre), file.buffer, { flag: 'wx' });
-    return { ruta: `uploads/peliculas/${nombre}`, rutaAbsoluta: path.join(directorioImagenes, nombre) };
-};
-
-const eliminarImagenAnterior = async (rutaRelativa) => {
-    if (!rutaRelativa || rutaRelativa === rutaDefault || !/^uploads\/peliculas\/pelicula_[a-f0-9]{16}\.(jpg|png|webp)$/.test(rutaRelativa)) return;
-    await fs.unlink(path.join(directorioImagenes, path.basename(rutaRelativa))).catch(() => {});
+    return { ruta: `uploads/peliculas/${nombre}` };
 };
 
 const normalizarEntero = (valor) => {
@@ -84,6 +80,7 @@ const crearPelicula = async (req, res) => {
     const activo = body.activo === undefined ? 1 : normalizarEntero(body.activo);
     let imagen = rutaDefault;
     let imagenNueva;
+    let guardada = false;
 
     if (!req.file && typeof body.imagen === 'string' && body.imagen.trim() !== '') {
         imagen = body.imagen.trim();
@@ -111,10 +108,11 @@ const crearPelicula = async (req, res) => {
         }
 
         const pelicula = await Pelicula.create({ titulo, director, anio, sinopsis, imagen, id_genero, activo });
-        await pelicula.reload({ include: [incluirGenero] });
+        guardada = true;
+        try { await pelicula.reload({ include: [incluirGenero] }); } catch { /* El registro ya se guardó. */ }
         return res.status(201).json(pelicula);
     } catch (error) {
-        if (imagenNueva) await fs.unlink(imagenNueva.rutaAbsoluta).catch(() => {});
+        if (imagenNueva && !guardada) await eliminarImagenSinReferencias(imagenNueva.ruta);
         if (error instanceof UniqueConstraintError) return res.status(409).json({ mensaje: 'La película ya se encuentra registrada' });
         if (error instanceof ForeignKeyConstraintError) return res.status(400).json({ mensaje: 'El género seleccionado no existe' });
         return res.status(500).json({ mensaje: 'Error al crear la película' });
@@ -125,6 +123,7 @@ const actualizarPelicula = async (req, res) => {
     const id = normalizarEntero(req.params.id);
     if (!idValido(id)) return res.status(404).json({ mensaje: 'La película no existe' });
     let imagenNueva;
+    let guardada = false;
 
     try {
         const pelicula = await Pelicula.findByPk(id);
@@ -178,11 +177,12 @@ const actualizarPelicula = async (req, res) => {
         }
 
         await pelicula.update(cambios);
-        if (imagenNueva) await eliminarImagenAnterior(imagenAnterior);
-        await pelicula.reload({ include: [incluirGenero] });
+        guardada = true;
+        if (imagenNueva) await eliminarImagenSinReferencias(imagenAnterior);
+        try { await pelicula.reload({ include: [incluirGenero] }); } catch { /* El registro ya se guardó. */ }
         return res.json(pelicula);
     } catch (error) {
-        if (typeof imagenNueva !== 'undefined' && imagenNueva) await fs.unlink(imagenNueva.rutaAbsoluta).catch(() => {});
+        if (imagenNueva && !guardada) await eliminarImagenSinReferencias(imagenNueva.ruta);
         if (error instanceof UniqueConstraintError) return res.status(409).json({ mensaje: 'Ya existe otra película con ese título y año' });
         if (error instanceof ForeignKeyConstraintError) return res.status(400).json({ mensaje: 'El género seleccionado no existe' });
         return res.status(500).json({ mensaje: 'Error al actualizar la película' });

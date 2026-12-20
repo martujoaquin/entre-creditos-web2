@@ -4,6 +4,7 @@ const fs = require('fs/promises');
 const path = require('path');
 const { randomUUID } = require('crypto');
 const { tiposPermitidos, matchesImage } = require('../middleware/peliculaUpload');
+const { eliminarImagenSinReferencias } = require('../utils/eliminarImagenSinReferencias');
 
 const avatarDirectory = path.resolve(__dirname, '../uploads/avatars');
 
@@ -95,7 +96,8 @@ const actualizarUsuario = async (req, res) => {
         return res.status(400).json({ mensaje: 'El archivo no es una imagen válida' });
     }
 
-    let writtenPath;
+    let rutaNueva;
+    let guardado = false;
     try {
         const usuario = await Usuario.findByPk(id);
 
@@ -129,18 +131,21 @@ const actualizarUsuario = async (req, res) => {
             await fs.mkdir(avatarDirectory, { recursive: true });
             const destination = path.join(avatarDirectory, filename);
             await fs.writeFile(destination, req.file.buffer, { flag: 'wx' });
-            writtenPath = destination;
-            cambios.avatar = `uploads/avatars/${filename}`;
+            rutaNueva = `uploads/avatars/${filename}`;
+            cambios.avatar = rutaNueva;
         }
 
+        const avatarAnterior = usuario.avatar;
         await usuario.update(cambios);
+        guardado = true;
+        if (rutaNueva) await eliminarImagenSinReferencias(avatarAnterior);
 
         return res.json({
             success: true,
             mensaje: 'Usuario actualizado correctamente'
         });
     } catch (error) {
-        if (writtenPath) await fs.unlink(writtenPath).catch(() => {});
+        if (rutaNueva && !guardado) await eliminarImagenSinReferencias(rutaNueva);
         if (error instanceof UniqueConstraintError) {
             return res.status(400).json({ mensaje: 'El email ya está registrado' });
         }
