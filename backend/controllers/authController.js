@@ -93,6 +93,13 @@ const registrar = async (req, res) => {
         });
     }
 
+    if (Buffer.byteLength(password, 'utf8') > 72) {
+        return res.status(400).json({
+            success: false,
+            mensaje: 'La contraseña no puede superar los 72 bytes en UTF-8'
+        });
+    }
+
     if (!passwordEsSegura(password)) {
         return res.status(400).json({
             success: false,

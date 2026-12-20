@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import { useAuth } from '../context/AuthContext';
 import { resolveAvatar, DEFAULT_AVATAR } from '../services/clubApi';
 import { getProfile, saveProfile, changeProfilePassword } from '../services/profileApi';
+import { passwordFitsBcrypt, passwordBytesMessage } from '../utils/passwordBytes';
 
 const normalizeName = (value) => (value || '').replace(/\s+/gu, ' ').trim();
 const validName = (value) => {
@@ -24,6 +25,7 @@ const nameSchema = yup.object({ nombre: yup.string().required('El nombre complet
 const passwordSchema = yup.object({
   actual: yup.string().required('Ingresá la contraseña actual.'),
   nueva: yup.string().required('Ingresá la nueva contraseña.')
+    .test('utf8-bytes', passwordBytesMessage, passwordFitsBcrypt)
     .test('secure', 'La nueva contraseña no cumple los requisitos de seguridad.', (v) => requirements.every(([, test]) => test(v || '')))
     .test('different', 'La nueva contraseña debe ser distinta a la actual.', function (v) { return v !== this.parent.actual; }),
   confirmacion: yup.string().required('Confirmá la nueva contraseña.').oneOf([yup.ref('nueva')], 'Las contraseñas nuevas no coinciden.')

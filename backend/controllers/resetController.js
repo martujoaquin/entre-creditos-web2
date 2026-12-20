@@ -29,8 +29,8 @@ const limpiarImagenesGeneradas = async () => {
 };
 
 const resetDatabase = async (req, res) => {
-    if (process.env.NODE_ENV === 'production') {
-        return res.status(403).json({ mensaje: 'El reset está bloqueado en producción' });
+    if (process.env.NODE_ENV !== 'development' || process.env.ENABLE_DEV_RESET !== 'true') {
+        return res.status(403).json({ mensaje: 'El reset está deshabilitado' });
     }
 
     if (req.body?.confirmacion !== 'RESET') {

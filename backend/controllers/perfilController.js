@@ -93,6 +93,7 @@ const cambiarPassword = async (req, res) => {
     if (typeof actual !== 'string' || typeof nueva !== 'string' || !actual || !nueva) {
         return fail(res, 400, 'Completá los campos de contraseña.');
     }
+    if (Buffer.byteLength(nueva, 'utf8') > 72) return fail(res, 400, 'La contraseña no puede superar los 72 bytes en UTF-8.');
     if (!validPassword(nueva)) return fail(res, 400, 'La nueva contraseña no cumple los requisitos de seguridad.');
     try {
         const user = await Usuario.findByPk(req.user.id_usuario, { attributes: ['id_usuario', 'password_hash'] });

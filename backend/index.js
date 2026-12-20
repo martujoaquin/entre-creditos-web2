@@ -4,7 +4,6 @@ const express = require('express');
 const sequelize = require('./config/database');
 const generoRoutes = require('./routes/generoRoutes');
 const peliculaRoutes = require('./routes/peliculaRoutes');
-const resetRoutes = require('./routes/resetRoutes');
 const usuarioRoutes = require('./routes/usuarioRoutes');
 const resenaRoutes = require('./routes/resenaRoutes');
 const resenaCompartidaRoutes = require('./routes/resenaCompartidaRoutes');
@@ -21,7 +20,9 @@ app.use(cors({
 app.use('/uploads', express.static('uploads'));
 app.use('/api/generos', generoRoutes);
 app.use('/api/peliculas', peliculaRoutes);
-app.use('/api/reset', resetRoutes);
+if (process.env.NODE_ENV === 'development' && process.env.ENABLE_DEV_RESET === 'true') {
+    app.use('/api/reset', require('./routes/resetRoutes'));
+}
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api', resenaCompartidaRoutes);
 app.use('/api/resenas', resenaRoutes);
