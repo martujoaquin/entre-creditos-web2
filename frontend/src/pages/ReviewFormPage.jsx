@@ -24,6 +24,7 @@ function ReviewForm({ idPelicula, idResena }) {
   const { user } = useAuth();
   const [movie, setMovie] = useState(null);
   const [error, setError] = useState('');
+  const [archived, setArchived] = useState(false);
   const [loading, setLoading] = useState(true);
   const mounted = useRef(false);
   const { register, reset, trigger, watch, handleSubmit, formState: { errors, isSubmitting, isValid } } = useForm({ mode: 'onChange', resolver: yupResolver(schema), defaultValues: { puntuacion: '', frase_destacada: '', contenido: '' } });
@@ -33,6 +34,7 @@ function ReviewForm({ idPelicula, idResena }) {
     setLoading(true);
     setMovie(null);
     setError('');
+    setArchived(false);
     reset({ puntuacion: '', frase_destacada: '', contenido: '' });
     async function load() {
       try {
@@ -45,7 +47,7 @@ function ReviewForm({ idPelicula, idResena }) {
         const userId = user?.id_usuario ?? user?.id;
         if (review && String(review.id_usuario) !== String(userId)) throw new Error('Sin permisos');
         if (review?.pelicula?.activo != null && Number(review.pelicula.activo) === 0) {
-          if (active) setError('No se puede editar una reseña de una película inactiva.');
+          if (active) setArchived(true);
           return;
         }
         if (!idResena) {
@@ -87,7 +89,13 @@ function ReviewForm({ idPelicula, idResena }) {
     } catch (err) { if (mounted.current) setError(err.response?.data?.mensaje || 'No se pudo guardar la reseña.'); }
   };
   if (loading) return <p>Cargando película...</p>;
-  if (!movie) return <div><p role="alert">{error}</p><Link className="review-back-link" to="/club/mis-resenas">Volver a mis reseñas</Link></div>;
+  if (archived) return <section className="club-page-state" role="status">
+    <p>Esta reseña está archivada porque la película está inactiva. Podrás editarla cuando la película vuelva a estar disponible.</p>
+    <Link className="club-primary-button" to="/club/mis-resenas">Volver a Mis reseñas</Link>
+  </section>;
+  if (!movie) return <section className="club-page-state">
+    <p role="alert">{error}</p><Link className="club-primary-button" to="/club/mis-resenas">Volver a Mis reseñas</Link>
+  </section>;
   return <section className="new-review-page">
     <Link className="review-back-link" to={back}>← {back === '/club/mis-resenas' ? 'Volver a mis reseñas' : 'Volver a la película'}</Link>
     <article className="new-review-card">

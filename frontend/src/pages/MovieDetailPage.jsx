@@ -44,8 +44,10 @@ export default function MovieDetailPage() {
     return () => { active = false; };
   }, [id]);
   if (resolvedId !== id || status === 'loading') return <p className="detail-state">Cargando película...</p>;
-  if (status === 'error') return <section className="detail-state" role="alert"><p>No pudimos cargar esta película.</p><Link className="detail-back-link" to="/club/peliculas">Volver a películas</Link></section>;
-  if (status === 'not-found') return <section className="detail-state"><p>La película no existe o no está disponible.</p><Link className="detail-back-link" to="/club/peliculas">Volver a películas</Link></section>;
+  if (status === 'error' || status === 'not-found') return <section className="club-page-state" role={status === 'error' ? 'alert' : undefined}>
+    <p>{status === 'error' ? 'No pudimos cargar esta película.' : 'Esta película no está disponible actualmente en el Club.'}</p>
+    <Link className="club-primary-button" to="/club/peliculas">Volver a películas</Link>
+  </section>;
   const userId = user?.id_usuario ?? user?.id;
   const ownReviews = reviews.filter((review) => userId != null && String(review.id_usuario ?? review.autor?.id_usuario ?? review.autor?.id ?? review.author?.id) === String(userId));
   const otherReviews = reviews.filter((review) => !ownReviews.includes(review));

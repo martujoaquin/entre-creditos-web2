@@ -64,7 +64,7 @@ const actualizarPerfil = async (req, res) => {
     const value = req.body?.nombre_completo;
     if (typeof value !== 'string') return fail(res, 400, 'Ingresá un nombre y apellido válidos.');
     const nombre = normalizeName(value);
-    if (!validName(nombre)) return fail(res, 400, 'Ingresá un nombre y apellido válidos (5 a 100 caracteres).');
+    if (!validName(nombre)) return fail(res, 400, 'Ingresá nombre y apellido, con al menos dos letras en cada parte (máximo 100 caracteres).');
     if (req.file && !matchesImage(req.file)) return fail(res, 400, 'El archivo no es una imagen válida.');
     let rutaNueva;
     let guardado = false;

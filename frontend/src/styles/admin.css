@@ -1024,9 +1024,12 @@
   vertical-align: top;
 }
 .admin-reviews__table th { background: #f8f9fb; color: #5b6472; }
+.admin-reviews__table th:nth-child(2) { width: 200px; }
 .admin-reviews__table tr:last-child td { border-bottom: 0; }
 .admin-reviews__table th:last-child, .admin-reviews__table td:last-child { text-align: right; }
 .admin-reviews__media { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.admin-reviews__media--author { min-width: 0; overflow-wrap: normal; }
+.admin-reviews__media--author > span { min-width: 0; word-break: normal; overflow-wrap: break-word; }
 .admin-reviews__poster { width: 44px; height: 64px; flex: 0 0 auto; object-fit: cover; }
 .admin-reviews__avatar { width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
 .admin-reviews__inactive {

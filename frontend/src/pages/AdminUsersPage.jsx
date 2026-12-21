@@ -15,7 +15,7 @@ const validName = (value) => {
 };
 const schema = yup.object({
   nombre_completo: yup.string().required('El nombre completo es obligatorio.')
-    .test('name', 'Ingresá un nombre y apellido válidos (5 a 100 caracteres).', validName),
+    .test('name', 'Ingresá nombre y apellido, con al menos dos letras en cada parte (máximo 100 caracteres).', validName),
   email: yup.string().trim().required('El email es obligatorio.').email('El email no es válido.')
     .max(150, 'El email no puede superar los 150 caracteres.')
 });

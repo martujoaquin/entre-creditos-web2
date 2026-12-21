@@ -122,7 +122,7 @@ const actualizarUsuario = async (req, res) => {
         cambios.nombre_completo = normalizarNombreCompleto(body.nombre_completo);
 
         if (!nombreValido(cambios.nombre_completo)) {
-            return res.status(400).json({ mensaje: 'Ingresá un nombre y apellido válidos (5 a 100 caracteres)' });
+            return res.status(400).json({ mensaje: 'Ingresá nombre y apellido, con al menos dos letras en cada parte (máximo 100 caracteres)' });
         }
     }
 
@@ -185,6 +185,14 @@ const actualizarUsuario = async (req, res) => {
             return res.status(400).json({ mensaje: 'No puede desactivar su propia cuenta' });
         }
 
+        if (cambios.activo === 0 && usuario.activo === 0 && Object.keys(cambios).length === 1 && !req.file) {
+            return res.json({ success: true, mensaje: 'Usuario actualizado correctamente' });
+        }
+
+        if (cambios.activo === 0 && usuario.activo === 1 && usuario.version_sesion >= 4294967295) {
+            return res.status(409).json({ mensaje: 'No se pudo invalidar la sesión de la cuenta' });
+        }
+
         if (req.file) {
             const filename = `avatar_${randomUUID()}.${tiposPermitidos[req.file.mimetype]}`;
             await fs.mkdir(avatarDirectory, { recursive: true });
@@ -195,7 +203,27 @@ const actualizarUsuario = async (req, res) => {
         }
 
         const avatarAnterior = usuario.avatar;
-        await usuario.update(cambios);
+        if (cambios.activo === 0) {
+            // La condición evita incrementar dos veces o sobrescribir un cambio de sesión concurrente.
+            const version = usuario.version_sesion;
+            const [actualizados] = await Usuario.update({
+                ...cambios,
+                ...(usuario.activo === 1 ? { version_sesion: version + 1 } : {})
+            }, { where: { id_usuario: id, activo: usuario.activo, version_sesion: version } });
+            if (actualizados !== 1) {
+                if (Object.keys(cambios).length === 1) {
+                    const actual = await Usuario.findByPk(id, { attributes: ['activo'] });
+                    if (!actual) return res.status(404).json({ mensaje: 'El usuario no existe' });
+                    if (actual.activo === 0) {
+                        return res.json({ success: true, mensaje: 'Usuario actualizado correctamente' });
+                    }
+                }
+                if (rutaNueva) await eliminarImagenSinReferencias(rutaNueva);
+                return res.status(409).json({ mensaje: 'La cuenta cambió. Intentá nuevamente.' });
+            }
+        } else {
+            await usuario.update(cambios);
+        }
         guardado = true;
         if (rutaNueva) await eliminarImagenSinReferencias(avatarAnterior);
 

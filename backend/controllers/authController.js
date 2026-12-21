@@ -3,6 +3,9 @@ const { emitirToken } = require('../utils/sesionJwt');
 const { UniqueConstraintError } = require('sequelize');
 const { Usuario } = require('../models');
 
+// Trabajo bcrypt equivalente para emails inexistentes, sin asociar el hash a una cuenta.
+const hashSinCuenta = bcrypt.hashSync('comparacion-interna-sin-cuenta', 12);
+
 const normalizarNombreCompleto = (nombre) => {
     return nombre.replace(/\s+/gu, ' ').trim();
 };
@@ -192,6 +195,7 @@ const login = async (req, res) => {
         });
 
         if (!usuario) {
+            await bcrypt.compare(password, hashSinCuenta);
             return res.status(401).json({
                 success: false,
                 mensaje: 'Email o contraseña incorrectos'

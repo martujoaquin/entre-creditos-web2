@@ -1,12 +1,16 @@
 const { Sequelize } = require('sequelize');
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
+const { leerConfiguracionDatabase } = require('./databaseEnv');
+const config = leerConfiguracionDatabase(process.env);
 
 const sequelize = new Sequelize(
-    'entre_creditos',
-    'root',
-    '',
+    config.database,
+    config.username,
+    config.password,
     {
-        host: '127.0.0.1',
-        port: 3307,
+        host: config.host,
+        port: config.port,
         dialect: 'mysql',
         logging: false
     }

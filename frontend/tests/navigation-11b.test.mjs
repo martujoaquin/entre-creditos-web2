@@ -53,6 +53,7 @@ test('11B navegación y recursos con Chrome y API simulada', { skip: !chrome, ti
   const requested = new Set();
   const writes = [];
   let reviewFixtureEnabled = false;
+  let homeMoviesEnabled = false;
   let failSave = false;
   const movies = [1, 2].map((id) => ({ id_pelicula: id, titulo: 'Película ' + id, director: 'Director', activo: 1 }));
   const review = (id) => ({ id_resena: id, id_usuario: 2, id_pelicula: id === 10 ? 1 : 2,
@@ -86,10 +87,22 @@ test('11B navegación y recursos con Chrome y API simulada', { skip: !chrome, ti
             let raw = '';
             for await (const chunk of req) raw += chunk;
             const key = JSON.parse(raw).email.split('@')[0];
+            if (key === 'limited') {
+              res.setHeader('Retry-After', '2');
+              return reply(429, { mensaje: 'Demasiados intentos' });
+            }
             return reply(200, { token: key, usuario: { ...user, es_admin: Number(key === 'admin'), debe_cambiar_password: key === 'pending' } });
           }
           if (path === '/auth/me') return reply(200, { usuario: user });
-          if (path === '/peliculas') return reply(200, movies);
+          if (path === '/resenas/admin') return reply(200, { resenas: [{
+            id_resena: 42, puntuacion: 4, contenido: 'Una reseña de prueba.',
+            autor: { nombre_completo: 'Administradores de la Comunidad Demo' },
+            pelicula: { titulo: 'Película de prueba', activo: 1 }
+          }] });
+          if (path === '/peliculas') return reply(200, homeMoviesEnabled
+            ? Array.from({ length: 12 }, (_, index) => ({ ...movies[0], id_pelicula: index + 1, titulo: index === 0
+              ? 'Eterno resplandor de una mente sin recuerdos' : 'Película de título largo ' + (index + 1) }))
+            : movies);
           if (reviewFixtureEnabled && path === '/resenas/mias') return reply(200, { resenas: [review(10)] });
           if (reviewFixtureEnabled && path === '/peliculas/1/resenas') return reply(200, { resenas: [review(10)] });
           if (/^\/peliculas\/\d+\/resenas$/.test(path)) return reply(200, { resenas: [] });
@@ -101,7 +114,8 @@ test('11B navegación y recursos con Chrome y API simulada', { skip: !chrome, ti
               gates.set(id, [...(gates.get(id) || []), resolve]);
             });
             if (id === 404) return reply(404, { mensaje: 'La reseña no existe' });
-            return reply(200, { resena: review(id) });
+            return reply(200, { resena: id === 98
+              ? { ...review(id), id_usuario: 3, pelicula: { activo: 0 } } : review(id) });
           }
           if (match && req.method === 'PATCH') {
             writes.push(path);
@@ -224,7 +238,7 @@ test('11B navegación y recursos con Chrome y API simulada', { skip: !chrome, ti
     await push('/club/resenas/editar/404');
     await wait("document.body.innerText.includes('La reseña no existe')");
     await push('/club/resenas/editar/99');
-    await wait("document.body.innerText.includes('película inactiva')");
+    await wait("document.body.innerText.includes('la película está inactiva')");
     assert.equal(await evaluate("!!document.querySelector('.review-form')"), false);
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
@@ -310,6 +324,65 @@ test('11B navegación y recursos con Chrome y API simulada', { skip: !chrome, ti
       await evaluate("document.querySelector('.review-back-link').click(); true");
       await wait("location.pathname === '/club/mis-resenas'");
     }
+    homeMoviesEnabled = true;
+    await go('/club/home');
+    await wait("document.querySelectorAll('.club-home-page .club-movie-card').length === 8");
+    for (const width of [393, 768, 1366]) {
+      await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.club-home-page .club-movie-body h2')).overflow"), 'visible');
+    }
+    await go('/club/peliculas');
+    await wait("document.querySelectorAll('.club-page .club-movie-card').length === 12");
+    for (const width of [393, 768, 1366]) {
+      await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      const titles = await evaluate(`(() => {
+        const headings = [...document.querySelectorAll('.club-page .club-movie-body h2')];
+        return { first: headings[0].textContent, overflow: document.documentElement.scrollWidth > innerWidth,
+          complete: headings.every((heading) => {
+            const style = getComputedStyle(heading), card = heading.closest('.club-movie-card');
+            return style.webkitLineClamp !== '2' && style.overflow === 'visible'
+              && heading.scrollHeight <= heading.clientHeight + 1
+              && heading.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom + 1;
+          }) };
+      })()`);
+      assert.deepEqual(titles, { first: 'Eterno resplandor de una mente sin recuerdos', overflow: false, complete: true });
+    }
+    await evaluate("document.querySelector('.club-page .club-movie-card').click(); true");
+    await wait("location.pathname === '/club/peliculas/1' && !!document.querySelector('.movie-hero')");
+    await go('/club/peliculas/404');
+    await wait("document.body.innerText.includes('Esta película no está disponible actualmente en el Club.')");
+    await go('/club/resenas/editar/98');
+    await wait("!document.querySelector('.review-form') && document.body.innerText.includes('No se pudo cargar la reseña o película.')");
+    await evaluate('sessionStorage.clear(); true');
+    await go('/login');
+    await login('admin');
+    await wait("location.pathname === '/club/home'");
+    await go('/admin/resenas');
+    await wait("!!document.querySelector('.admin-reviews__media--author > span')");
+    for (const width of [393, 1366]) {
+      await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      const author = await evaluate(`(() => {
+        const text = document.querySelector('.admin-reviews__media--author > span');
+        const cell = text.closest('td');
+        return { wrap: getComputedStyle(text).overflowWrap, wordBreak: getComputedStyle(text).wordBreak,
+          fits: text.getBoundingClientRect().right <= cell.getBoundingClientRect().right,
+          overflow: document.documentElement.scrollWidth > innerWidth };
+      })()`);
+      assert.deepEqual(author, { wrap: 'break-word', wordBreak: 'normal', fits: true, overflow: false });
+    }
+    await evaluate('sessionStorage.clear(); true');
+    await go('/login');
+    await login('limited');
+    await wait("document.body.innerText.includes('Podrás volver a intentar en 00:')");
+    assert.equal(await evaluate("document.querySelector('form button[type=submit]').disabled"), true);
+    await wait("!document.querySelector('form button[type=submit]').disabled");
+    assert.equal(await evaluate("document.querySelector('input[type=email]').value"), 'limited@example.test');
+    await evaluate("document.querySelector('.password-toggle').click(); true");
+    assert.equal(await evaluate("document.querySelector('.password-input-wrapper input').type"), 'text');
+    await evaluate("document.querySelector('.password-toggle').click(); true");
+    assert.equal(await evaluate("document.querySelector('.password-input-wrapper input').type"), 'password');
+    await command('Emulation.clearDeviceMetricsOverride');
     assert.deepEqual(errors, []);
   } finally {
     release(11);

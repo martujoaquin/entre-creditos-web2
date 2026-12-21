@@ -16,7 +16,7 @@ const validName = (value) => {
   return name.length >= 5 && name.length <= 100 && /^[\p{L}\s'-]+$/u.test(name)
     && parts.length >= 2 && parts.every((part) => /\p{L}{2,}/u.test(part));
 };
-const nameSchema = yup.object({ nombre: yup.string().required('El nombre completo es obligatorio.').test('name', 'Ingresá un nombre y apellido válidos.', validName) });
+const nameSchema = yup.object({ nombre: yup.string().required('El nombre completo es obligatorio.').test('name', 'Ingresá nombre y apellido, con al menos dos letras en cada parte (máximo 100 caracteres).', validName) });
 const passwordSchema = yup.object({
   actual: yup.string().required('Ingresá la contraseña actual.'),
   nueva: newPasswordSchema
