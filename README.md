@@ -79,20 +79,13 @@ Set-Location ..
 
 ### Preparar la base de datos
 
-El backend requiere un esquema ya preparado y no crea tablas automáticamente. Confirmar primero el servidor y el puerto con el administrador de la base. Para una instalación nueva, crear una base vacía mediante una cuenta de preparación autorizada. El nombre de referencia es `entre_creditos`. Verificar que no exista una base con ese nombre antes de crearla.
+Para una instalación básica, crear una base vacía e importar `database/esquema.sql`. El backend no crea tablas automáticamente. Seguir la [guía de instalación](database/entre_creditos_demo.md).
 
-En un servidor nuevo y aislado, la cuenta de preparación puede comprobar el nombre y crear la base si está libre.
+Para la demostración, importar después `database/entre_creditos_demo_inserts.sql` desde el paquete privado autorizado. Este archivo y las credenciales no vienen al clonar el repositorio. Configurar `DB_NAME=entre_creditos_demo` en `backend/.env`.
 
-```sql
-SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = 'entre_creditos';
-CREATE DATABASE entre_creditos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+Los afiches oficiales quedan fuera del repositorio. Copiarlos desde el paquete privado autorizado a `frontend/public/afiches/`. Los avatares originales están incluidos.
 
-El archivo histórico `database/entre_creditos.sql` contiene el esquema, datos de usuarios, instrucciones `DROP TABLE` y selección explícita de base. `database/inserts.sql` agrega datos históricos. Su procedencia completa está pendiente de confirmar. **No importar estos archivos en un servidor con datos que deban conservarse.** No son una inicialización segura por defecto.
-
-Para una instalación distribuible, solicitar un esquema revisado sin datos personales ni hashes y comprobar que coincida con los modelos y las restricciones actuales. El repositorio no incluye todavía un inicializador limpio aprobado. La preparación de ese esquema y de la primera cuenta administradora requiere un procedimiento autorizado. El registro normal crea miembros sin permisos administrativos.
-
-En un entorno completamente aislado y desechable, y solo tras autorizar el uso de los datos históricos, el procedimiento existente consiste en revisar el SQL completo y ejecutarlo con una cuenta de preparación. El archivo selecciona `entre_creditos` por su cuenta. Verificar el servidor y que ese esquema no exista antes de abrir y ejecutar el archivo en MySQL Workbench. Mantener ese entorno separado de cualquier base real. No es necesario ejecutar `inserts.sql` para iniciar el sistema.
+Los SQL históricos se retiraron de la versión actual. Siguen presentes en commits antiguos y requieren saneamiento autorizado por separado. No utilizarlos para instalar el proyecto.
 
 ### Actualización del esquema del Punto 8
 
@@ -113,7 +106,7 @@ Editar `backend/.env`, creado a partir de `backend/.env.example`. Este archivo p
 | --- | --- |
 | `DB_HOST` | Dirección del servidor MySQL/MariaDB |
 | `DB_PORT` | Puerto del servidor, por ejemplo 3307 en el entorno local |
-| `DB_NAME` | Nombre del esquema, por ejemplo `entre_creditos` |
+| `DB_NAME` | Nombre del esquema, por ejemplo `entre_creditos_demo` |
 | `DB_USER` | Cuenta de la aplicación |
 | `DB_PASSWORD` | Contraseña de esa cuenta, definida explícitamente |
 | `JWT_SECRET` | Secreto largo y aleatorio para firmar JWT |
@@ -192,7 +185,7 @@ La integración de 12C se ejecutó por separado con una instancia MariaDB aislad
 ```text
 backend/       API Express, configuración, rutas, controladores, modelos y middleware
 frontend/src/  Páginas, layouts, componentes, contexto, servicios y estilos React
-database/      SQL histórico y migración manual del Punto 8
+database/      Esquema vacío y migración manual del Punto 8
 recursos/      Material académico y guía de examen
 backend-web1/  Backend PHP histórico de Web I
 ```

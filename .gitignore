@@ -6,3 +6,11 @@ backend/uploads/peliculas/*
 !backend/uploads/peliculas/default-poster.png
 # Avatares subidos por usuarios
 /backend/uploads/avatars/avatar_*
+
+# SQL con datos locales y archivos históricos sensibles
+/database/*.sql
+!/database/esquema.sql
+!/database/8b1_restablecimiento.sql
+
+# Afiches de demostración de distribución privada
+/frontend/public/afiches/
